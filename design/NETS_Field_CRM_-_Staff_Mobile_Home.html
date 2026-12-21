@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Staff Mobile Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-surface border-x border-outline-variant relative">
+
+    <!-- Top Mobile Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">
+          <span data-design-text-token="label-sm">AS</span>
+        </div>
+        <div class="min-w-0">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight">Good Morning,</p>
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight truncate">Ananya Sharma</h1>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">GPS Active</span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-gutter-md pt-gutter-md pb-24 flex flex-col gap-gutter-md">
+
+      <!-- Prominent Amber Alert Banner: Tomorrow's Follow-Ups (3) -->
+      <section aria-labelledby="followups-heading" class="rounded-md bg-warning-container border border-warning p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-8 h-8 rounded bg-warning text-on-warning flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">notifications_active</span>
+            </div>
+            <h2 id="followups-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-on-warning-container truncate">Tomorrow&#39;s Follow-Ups (3)</h2>
+          </div>
+          <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-on-warning-container font-label text-label-sm border border-warning shrink-0">22 Dec</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <!-- Follow-up 1 -->
+          <div class="bg-surface-container-lowest rounded border border-outline-variant px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Dewan Public School</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Dr. Alok Verma · Meerut Cantt</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" onclick="showToast(&#39;Calling Dr. Alok Verma (+91 98370 14210)&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="label-sm">Call</span>
+              </button>
+              <button type="button" onclick="showToast(&#39;Viewing follow-up plan: Dewan Public School&#39;)" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">View</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Follow-up 2 -->
+          <div class="bg-surface-container-lowest rounded border border-outline-variant px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">K.L. International School</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Sudhanshu Gupta · Somdutt Vihar</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" onclick="showToast(&#39;Calling Sudhanshu Gupta (+91 94122 39011)&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="label-sm">Call</span>
+              </button>
+              <button type="button" onclick="showToast(&#39;Viewing follow-up plan: K.L. International School&#39;)" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">View</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Follow-up 3 -->
+          <div class="bg-surface-container-lowest rounded border border-outline-variant px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="min-w-0">
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Dayawati Modi Academy</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Dr. Ritu Dewan · Modipuram</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" onclick="showToast(&#39;Calling Dr. Ritu Dewan (+91 98375 20194)&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="label-sm">Call</span>
+              </button>
+              <button type="button" onclick="showToast(&#39;Viewing follow-up plan: Dayawati Modi Academy&#39;)" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">View</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2x2 Quick Stats Grid -->
+      <section aria-label="Today&#39;s Quick Stats" class="grid grid-cols-2 gap-gutter-sm">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Open Schools</span>
+            <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">school</span>
+          </div>
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-surface tabular-nums">14</span>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Visits Today</span>
+            <span class="material-symbols-outlined text-title-sm text-emerald" aria-hidden="true">where_to_vote</span>
+          </div>
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-surface tabular-nums">4</span>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quotes Made</span>
+            <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">request_quote</span>
+          </div>
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-surface tabular-nums">6</span>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Orders</span>
+            <span class="material-symbols-outlined text-title-sm text-emerald" aria-hidden="true">verified</span>
+          </div>
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-surface tabular-nums">2</span>
+        </div>
+      </section>
+
+      <!-- Assigned Open Schools Section -->
+      <section aria-labelledby="open-schools-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="open-schools-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Assigned Open Schools</h2>
+          <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm whitespace-nowrap">Closed leads hidden</span>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="school-search-input" type="search" placeholder="Search school, contact, or area..." aria-label="Search assigned open schools" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        <!-- Location Filter Chips -->
+        <div id="location-chips" class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs" role="tablist" aria-label="Filter by location">
+          <button type="button" data-zone="all" class="location-chip px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer">
+            <span data-design-text-token="label-sm">All Zones (4)</span>
+          </button>
+          <button type="button" data-zone="Meerut Cantt" class="location-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer">
+            <span data-design-text-token="label-sm">Meerut Cantt</span>
+          </button>
+          <button type="button" data-zone="Modipuram" class="location-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer">
+            <span data-design-text-token="label-sm">Modipuram</span>
+          </button>
+          <button type="button" data-zone="Garh Road" class="location-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer">
+            <span data-design-text-token="label-sm">Garh Road</span>
+          </button>
+          <button type="button" data-zone="NH-58" class="location-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer">
+            <span data-design-text-token="label-sm">NH-58</span>
+          </button>
+        </div>
+
+        <!-- Open Schools List -->
+        <div id="schools-list" class="flex flex-col gap-gutter-sm">
+
+          <!-- School Card 1 -->
+          <article class="school-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm" data-zone="Meerut Cantt" data-search="dewan public school dr. alok verma 220 west end road meerut cantt">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dewan Public School</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">220 West End Road, Meerut Cantt</p>
+              </div>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm whitespace-nowrap shrink-0">Open</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">person</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Dr. Alok Verma</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">+91 98370 14210</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="handlePunchIn(this, &#39;Dewan Public School&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-emerald text-on-emerald font-label text-label-lg cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+              <span data-design-text-token="label-lg">Punch-In / Start Visit</span>
+            </button>
+          </article>
+
+          <!-- School Card 2 -->
+          <article class="school-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm" data-zone="NH-58" data-search="meerut institute of engg. prof. r.k. tyagi nh-58 bypass baghpat crossing">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Meerut Institute of Engg.</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">NH-58 Bypass, Baghpat Crossing</p>
+              </div>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm whitespace-nowrap shrink-0">Open</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">person</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Prof. R.K. Tyagi</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">+91 97190 44312</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="handlePunchIn(this, &#39;Meerut Institute of Engg.&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-emerald text-on-emerald font-label text-label-lg cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+              <span data-design-text-token="label-lg">Punch-In / Start Visit</span>
+            </button>
+          </article>
+
+          <!-- School Card 3 -->
+          <article class="school-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm" data-zone="Garh Road" data-search="k.l. international school sudhanshu gupta garh road somdutt vihar">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">K.L. International School</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Garh Road, Somdutt Vihar</p>
+              </div>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm whitespace-nowrap shrink-0">Open</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">person</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Sudhanshu Gupta</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">+91 94122 39011</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="handlePunchIn(this, &#39;K.L. International School&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-emerald text-on-emerald font-label text-label-lg cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+              <span data-design-text-token="label-lg">Punch-In / Start Visit</span>
+            </button>
+          </article>
+
+          <!-- School Card 4 -->
+          <article class="school-card bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm" data-zone="Modipuram" data-search="dayawati modi academy dr. ritu dewan modipuram nh-58">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dayawati Modi Academy</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">Modipuram, NH-58</p>
+              </div>
+              <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm whitespace-nowrap shrink-0">Open</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">person</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Dr. Ritu Dewan</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs text-on-surface">
+                <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">call</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">+91 98375 20194</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="handlePunchIn(this, &#39;Dayawati Modi Academy&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-emerald text-on-emerald font-label text-label-lg cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+              <span data-design-text-token="label-lg">Punch-In / Start Visit</span>
+            </button>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Mobile Navigation -->
+    <nav aria-label="Staff Mobile Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="#home" aria-current="page" class="flex flex-col items-center gap-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#followups" onclick="showToast(&#39;Showing Follow-Ups schedule&#39;); return false;" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_upcoming</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Follow-Ups</span>
+      </a>
+      <a href="#quotes" onclick="showToast(&#39;Opening Quotes &amp; Orders&#39;); return false;" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">request_quote</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Quotes</span>
+      </a>
+      <a href="#profile" onclick="showToast(&#39;Staff Profile: Ananya Sharma&#39;); return false;" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="mobile-toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-on-surface text-surface-container-lowest shadow-lg max-w-xs w-max">
+    <span class="material-symbols-outlined text-title-sm text-emerald-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+    <span id="mobile-toast-text" data-design-text-token="body-sm" class="font-body text-body-sm">Action completed</span>
+  </div>
+
+  <script>
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('mobile-toast');
+      var txt = document.getElementById('mobile-toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.hidden = true;
+      }, 2600);
+    }
+
+    function handlePunchIn(btn, schoolName) {
+      showToast('GPS Punched In at ' + schoolName);
+    }
+
+    (function () {
+      var searchInput = document.getElementById('school-search-input');
+      var chips = document.querySelectorAll('.location-chip');
+      var cards = document.querySelectorAll('.school-card');
+      var activeZone = 'all';
+
+      function filterCards() {
+        var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        cards.forEach(function (card) {
+          var zone = card.getAttribute('data-zone') || '';
+          var hay = card.getAttribute('data-search') || '';
+          var zoneMatch = activeZone === 'all' || zone === activeZone;
+          var searchMatch = !q || hay.indexOf(q) !== -1;
+          card.hidden = !(zoneMatch && searchMatch);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', filterCards);
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeZone = chip.getAttribute('data-zone') || 'all';
+          chips.forEach(function (c) {
+            c.classList.remove('bg-primary', 'text-on-primary');
+            c.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          chip.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          chip.classList.add('bg-primary', 'text-on-primary');
+          filterCards();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

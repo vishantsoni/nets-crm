@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Daily Visit &amp; Punch-In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-surface border-x border-outline-variant relative">
+
+    <!-- Top Mobile Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../staff-mobile-home/StaffMobileHome.html" aria-label="Back to Staff Home" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low shrink-0">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight truncate">Daily Visit &amp; Punch-In</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant leading-tight truncate">Ananya Sharma · Field Rep</p>
+        </div>
+      </div>
+
+      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm whitespace-nowrap shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+        Punched In
+      </span>
+    </header>
+
+    <!-- Scrollable Form Content -->
+    <main class="flex-1 px-gutter-md pt-gutter-md pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Top Institution & GPS Check-In Card -->
+      <section aria-label="Check-in summary" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Selected Institution</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mt-gutter-xs">SS PU College</h2>
+          </div>
+          <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shrink-0">Tiptur Zone</span>
+        </div>
+
+        <!-- GPS Coordinate & Timestamp Badge -->
+        <div class="rounded bg-emerald-container border border-outline-variant px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-title-md text-on-emerald-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+            <div class="min-w-0">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-emerald-container truncate">Checked-in: 11:12 AM • Lat/Lng captured</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-emerald-container tabular-nums truncate">13.2602° N, 76.4705° E</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-sm text-on-emerald-container shrink-0" aria-hidden="true">verified</span>
+        </div>
+
+        <!-- Outside Meeting Toggle -->
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="min-w-0">
+            <label for="outside-meeting-toggle" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface cursor-pointer block">Outside Meeting (e.g., Faculty Residence)</label>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Logs actual location while attached to SS PU College</p>
+          </div>
+          <button id="outside-meeting-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle outside meeting" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-primary transition-colors duration-state-change ease-state-change p-0.5">
+            <span id="outside-toggle-knob" class="inline-block h-5 w-5 rounded-full bg-surface-container-lowest translate-x-5 transition-transform duration-state-change ease-state-change"></span>
+          </button>
+        </div>
+
+        <!-- Revealed Extra Field: Actual Meeting Place / Address -->
+        <div id="outside-meeting-field" class="rounded bg-warning-container border border-warning p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <label for="actual-meeting-place" data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Actual Meeting Place / Address</label>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Attached: SS PU College</span>
+          </div>
+          <input id="actual-meeting-place" type="text" value="Faculty Residence, Vidyanagar 2nd Cross, Tiptur" class="w-full px-gutter-sm py-gutter-xs rounded border border-warning bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+      </section>
+
+      <!-- Structured Visit Form -->
+      <form id="visit-log-form" class="flex flex-col gap-gutter-md" onsubmit="return false;">
+
+        <!-- Institution & Contact Card -->
+        <section aria-label="Institution and Contact Details" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface pb-gutter-xs border-b border-outline-variant">Institution &amp; Contact</h3>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="inst-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Name of Institution</label>
+            <input id="inst-name" type="text" value="SS PU College" readonly class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-low text-on-surface font-body text-body-md">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="inst-address" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Address &amp; Location</label>
+            <input id="inst-address" type="text" value="B.H. Road, Near Kalpataru Circle, Tiptur" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="contact-person" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Person Name</label>
+              <input id="contact-person" type="text" value="Prof. Mahesh Gowda" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="contact-mobile" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mobile No</label>
+              <input id="contact-mobile" type="tel" value="+91 98452 77109" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="contact-designation" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Designation</label>
+            <input id="contact-designation" type="text" value="Principal &amp; Academic Coordinator" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+        </section>
+
+        <!-- Discussion & Focus Products Card -->
+        <section aria-label="Discussion and Focus Products" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface pb-gutter-xs border-b border-outline-variant">Meeting Notes &amp; Products</h3>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="visit-discussion" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Discussion</label>
+            <textarea id="visit-discussion" rows="3" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">Presented 2027 edition sample copies for PUC I &amp; II Science. Management requested bulk pricing for 450 students.</textarea>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Focus Products</span>
+            <div id="product-chips" class="flex flex-wrap gap-gutter-xs">
+              <button type="button" data-selected="true" class="product-chip px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Formula Book 10th</span>
+              </button>
+              <button type="button" data-selected="true" class="product-chip px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Formula Book 12th</span>
+              </button>
+              <button type="button" data-selected="true" class="product-chip px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Answer Sheet</span>
+              </button>
+              <button type="button" data-selected="false" class="product-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Lab Manual</span>
+              </button>
+              <button type="button" data-selected="false" class="product-chip px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Question Bank</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="final-discussion" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Final Discussion</label>
+            <textarea id="final-discussion" rows="2" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">Send formal quotation with 15% institutional discount and 7-day dispatch commitment by evening.</textarea>
+          </div>
+        </section>
+
+        <!-- Follow-Up & Order Status Card -->
+        <section aria-label="Next Visit and Order Status" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface pb-gutter-xs border-b border-outline-variant">Follow-Up &amp; Outcome</h3>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="next-visit-date" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Next Visit Plan Date</label>
+            <input id="next-visit-date" type="date" value="2026-12-26" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">notifications_active</span>
+              Alert triggers 1 day prior
+            </p>
+          </div>
+
+          <fieldset class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-gutter-xs">Order Status</legend>
+            <div class="grid grid-cols-3 gap-gutter-xs">
+              <label class="flex items-center justify-center gap-gutter-xs px-gutter-xs py-gutter-sm rounded border border-outline-variant bg-surface text-on-surface font-label text-label-sm cursor-pointer text-center">
+                <input type="radio" name="order-status" value="No Order" class="text-primary focus:ring-primary">
+                <span data-design-text-token="label-sm">No Order</span>
+              </label>
+
+              <label class="flex items-center justify-center gap-gutter-xs px-gutter-xs py-gutter-sm rounded border border-primary bg-primary-container text-on-primary-container font-label text-label-sm cursor-pointer text-center">
+                <input type="radio" name="order-status" value="Quotation Needed" checked class="text-primary focus:ring-primary">
+                <span data-design-text-token="label-sm">Quotation</span>
+              </label>
+
+              <label class="flex items-center justify-center gap-gutter-xs px-gutter-xs py-gutter-sm rounded border border-outline-variant bg-surface text-on-surface font-label text-label-sm cursor-pointer text-center">
+                <input type="radio" name="order-status" value="Order Confirmed" class="text-primary focus:ring-primary">
+                <span data-design-text-token="label-sm">Confirmed</span>
+              </label>
+            </div>
+          </fieldset>
+        </section>
+
+      </form>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-lowest border-t border-outline-variant px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-xs">
+      <button type="button" onclick="showToast(&#39;Lead marked Closed for SS PU College&#39;)" class="inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded border border-error bg-surface-container-lowest text-error font-label text-label-lg whitespace-nowrap cursor-pointer hover:bg-error-container">
+        <span data-design-text-token="label-lg">Close Lead</span>
+      </button>
+
+      <button type="button" onclick="showToast(&#39;Visit log saved with GPS coordinates&#39;)" class="inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg whitespace-nowrap cursor-pointer hover:bg-surface-container-low">
+        <span data-design-text-token="label-lg">Save Visit</span>
+      </button>
+
+      <button type="button" onclick="showToast(&#39;Opening Quotation Builder for SS PU College&#39;)" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg whitespace-nowrap cursor-pointer">
+        <span class="material-symbols-outlined text-title-sm" aria-hidden="true">request_quote</span>
+        <span data-design-text-token="label-lg">Create Quotation</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="visit-toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-on-surface text-surface-container-lowest shadow-lg max-w-xs w-max">
+    <span class="material-symbols-outlined text-title-sm text-emerald-container shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+    <span id="visit-toast-text" data-design-text-token="body-sm" class="font-body text-body-sm">Saved</span>
+  </div>
+
+  <script>
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('visit-toast');
+      var txt = document.getElementById('visit-toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.hidden = true;
+      }, 2600);
+    }
+
+    (function () {
+      var toggleBtn = document.getElementById('outside-meeting-toggle');
+      var toggleKnob = document.getElementById('outside-toggle-knob');
+      var extraField = document.getElementById('outside-meeting-field');
+      var isOutside = true;
+
+      if (toggleBtn && toggleKnob && extraField) {
+        toggleBtn.addEventListener('click', function () {
+          isOutside = !isOutside;
+          toggleBtn.setAttribute('aria-checked', String(isOutside));
+          extraField.hidden = !isOutside;
+          if (isOutside) {
+            toggleBtn.classList.remove('bg-outline');
+            toggleBtn.classList.add('bg-primary');
+            toggleKnob.classList.add('translate-x-5');
+          } else {
+            toggleBtn.classList.remove('bg-primary');
+            toggleBtn.classList.add('bg-outline');
+            toggleKnob.classList.remove('translate-x-5');
+          }
+        });
+      }
+
+      var productChips = document.querySelectorAll('.product-chip');
+      productChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var selected = chip.getAttribute('data-selected') === 'true';
+          selected = !selected;
+          chip.setAttribute('data-selected', String(selected));
+          if (selected) {
+            chip.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+            chip.classList.add('bg-primary', 'text-on-primary');
+          } else {
+            chip.classList.remove('bg-primary', 'text-on-primary');
+            chip.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

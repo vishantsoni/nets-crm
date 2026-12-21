@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Company &amp; Quotation Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="sidebar" class="w-56 shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight truncate">NETS Field CRM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">Admin Console</span>
+            </div>
+          </div>
+          <button id="sidebar-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../nets-field-crm-dashboard/NETSFieldCRMDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Dashboard (All Report)</span>
+          </a>
+          <a href="../staff-list/StaffList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">badge</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Staff List</span>
+          </a>
+          <a href="../staff-wise-report/StaffWiseReport.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">analytics</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Staff-Wise Report</span>
+          </a>
+          <a href="../locations-institutions/LocationsInstitutions.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Locations &amp; Schools</span>
+          </a>
+          <a href="#quotations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">request_quote</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Quotations &amp; Orders</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" aria-current="page">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_balance</span>
+            <span class="sidebar-label truncate" data-design-text-token="label-lg">Company &amp; Bank Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+          <div class="sidebar-label flex flex-col min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">GPS Sync Active</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">18 field reps online</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">settings</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Configuration</span>
+          <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+            Active on Quotations
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="reset-settings-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-lg">Reset Defaults</span>
+          </button>
+
+          <button id="save-settings-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg">Save Settings</span>
+          </button>
+
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm ml-gutter-xs shrink-0" title="Arvind Kumar (Admin)">
+            <span data-design-text-token="label-sm">AK</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg max-w-6xl w-full mx-auto">
+
+        <!-- Page Heading -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Company &amp; Quotation Settings</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs text-pretty">Manage legal company identity, bank settlement coordinates, and default quotation terms.</p>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Last updated: 20 Dec 2026 by Arvind Kumar</span>
+        </div>
+
+        <!-- Form Cards Grid -->
+        <form id="company-settings-form" class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+
+          <!-- Top Row: Company Profile + Bank Account Details -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+
+            <!-- Card 1: Company Profile -->
+            <section aria-labelledby="company-profile-heading" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">business</span>
+                  </div>
+                  <div>
+                    <h2 id="company-profile-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Company Profile</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Displayed on quotation headers &amp; tax invoices</p>
+                  </div>
+                </div>
+                <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm shrink-0">GST Verified</span>
+              </div>
+
+              <!-- Logo Upload Block -->
+              <div class="flex items-center gap-gutter-md p-gutter-md rounded-md bg-surface border border-outline-variant">
+                <div id="logo-preview-box" class="w-16 h-16 rounded-md bg-primary text-on-primary flex flex-col items-center justify-center shrink-0 border border-outline-variant">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md tracking-wide">NETS</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm opacity-90">CRM</span>
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <label for="company-logo-input" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                      <span class="material-symbols-outlined text-title-sm" aria-hidden="true">upload</span>
+                      <span data-design-text-token="label-lg">Upload Logo</span>
+                    </label>
+                    <input id="company-logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml" class="sr-only">
+                    <span id="logo-filename" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">nets_official_mark.svg</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PNG, JPG or SVG up to 2 MB (400 × 120 px recommended)</p>
+                </div>
+              </div>
+
+              <!-- Company Fields -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="company-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Company Name</label>
+                  <input id="company-name" type="text" value="NETS" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="company-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Phone</label>
+                  <input id="company-phone" type="tel" value="+91 98370 11220" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="company-gstin" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">GSTIN</label>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">15-digit Uttar Pradesh Tax ID</span>
+                </div>
+                <input id="company-gstin" type="text" value="09AUFPS8815E1ZA" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm uppercase tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="company-address" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Registered Address</label>
+                <textarea id="company-address" rows="2" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary resize-none">B-575 Ganga Nagar Mawana Road Meerut</textarea>
+              </div>
+            </section>
+
+            <!-- Card 2: Bank Account Details -->
+            <section aria-labelledby="bank-details-heading" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+                    </div>
+                    <div>
+                      <h2 id="bank-details-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bank Account Details</h2>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Settlement account printed on all quotations</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm shrink-0">Primary Account</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="bank-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Bank Name</label>
+                    <input id="bank-name" type="text" value="HDFC Bank" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="bank-branch" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Branch</label>
+                    <input id="bank-branch" type="text" value="Ganga Nagar, Meerut" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="bank-account-no" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Account Number</label>
+                    <input id="bank-account-no" type="text" value="50200048291045" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-xs">
+                    <label for="bank-ifsc" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">IFSC Code</label>
+                    <input id="bank-ifsc" type="text" value="HDFC0001428" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-mono text-mono-sm uppercase tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Highlighted Read-Only Preview of Mandatory Note -->
+              <div aria-label="Mandatory payment notice preview" class="rounded-md bg-primary-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs text-on-primary-container min-w-0">
+                    <span class="material-symbols-outlined text-title-sm shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lock</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider truncate">Mandatory Notice (Read-Only)</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest text-on-primary-container font-label text-label-sm border border-outline-variant whitespace-nowrap shrink-0">Auto-Embedded</span>
+                </div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container mt-gutter-xs">All payments will be made in Bank accounts Only.</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Locked by company policy. This notice is automatically printed below bank details on every generated quotation PDF.</p>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Card 3: Default Quotation Terms -->
+          <section aria-labelledby="quotation-terms-heading" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                </div>
+                <div>
+                  <h2 id="quotation-terms-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Default Quotation Terms</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Standard commercial terms pre-filled on new quotations</p>
+                </div>
+              </div>
+
+              <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant">
+                <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">tune</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Can be overridden party-wise</span>
+              </div>
+            </div>
+
+            <!-- Party-wise Override Callout -->
+            <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant">
+              <span class="material-symbols-outlined text-title-sm text-primary shrink-0" aria-hidden="true">info</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">These values act as global defaults. Field reps and admins can override dispatch time, payment terms, or T&amp;C party-wise when creating a quotation.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="default-dispatch-time" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Default Dispatch Time</label>
+                <input id="default-dispatch-time" type="text" value="7–10 Working Days from PO &amp; Advance" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="default-payment-terms" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Default Payment Terms</label>
+                <input id="default-payment-terms" type="text" value="50% Advance with PO, 50% Against Delivery" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="default-terms-conditions" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Default Terms &amp; Conditions</label>
+              <textarea id="default-terms-conditions" rows="4" class="w-full px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">1. Prices quoted are inclusive of standard packing; GST @ 18% extra as applicable.
+2. Quotation validity is 30 days from the date of issue.
+3. Warranty: 12 months against manufacturing defects from the date of installation.
+4. All disputes are subject to Meerut Jurisdiction only.</textarea>
+            </div>
+          </section>
+
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="action-toast" hidden class="fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-on-surface text-surface-container-lowest shadow-lg">
+    <span class="material-symbols-outlined text-title-sm text-emerald-container" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+    <span id="action-toast-text" data-design-text-token="body-md" class="font-body text-body-md">Settings saved</span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var toggleBtn = document.getElementById('sidebar-toggle');
+      var labels = document.querySelectorAll('.sidebar-label');
+      var collapsed = false;
+
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener('click', function () {
+          collapsed = !collapsed;
+          if (collapsed) {
+            sidebar.classList.remove('w-56');
+            sidebar.classList.add('w-20');
+            labels.forEach(function (el) { el.classList.add('hidden'); });
+          } else {
+            sidebar.classList.remove('w-20');
+            sidebar.classList.add('w-56');
+            labels.forEach(function (el) { el.classList.remove('hidden'); });
+          }
+        });
+      }
+
+      var toastEl = document.getElementById('action-toast');
+      var toastText = document.getElementById('action-toast-text');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl || !toastText) return;
+        toastText.textContent = msg;
+        toastEl.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.hidden = true;
+        }, 2800);
+      }
+
+      var logoInput = document.getElementById('company-logo-input');
+      var logoFilename = document.getElementById('logo-filename');
+      if (logoInput && logoFilename) {
+        logoInput.addEventListener('change', function () {
+          if (logoInput.files && logoInput.files[0]) {
+            logoFilename.textContent = logoInput.files[0].name;
+            showToast('Logo updated: ' + logoInput.files[0].name);
+          }
+        });
+      }
+
+      var saveBtn = document.getElementById('save-settings-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          showToast('Company & Quotation Settings saved');
+        });
+      }
+
+      var resetBtn = document.getElementById('reset-settings-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          document.getElementById('company-name').value = 'NETS';
+          document.getElementById('company-phone').value = '+91 98370 11220';
+          document.getElementById('company-gstin').value = '09AUFPS8815E1ZA';
+          document.getElementById('company-address').value = 'B-575 Ganga Nagar Mawana Road Meerut';
+          document.getElementById('bank-name').value = 'HDFC Bank';
+          document.getElementById('bank-branch').value = 'Ganga Nagar, Meerut';
+          document.getElementById('bank-account-no').value = '50200048291045';
+          document.getElementById('bank-ifsc').value = 'HDFC0001428';
+          document.getElementById('default-dispatch-time').value = '7–10 Working Days from PO & Advance';
+          document.getElementById('default-payment-terms').value = '50% Advance with PO, 50% Against Delivery';
+          showToast('Restored default company & quotation settings');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

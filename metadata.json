@@ -1,0 +1,6 @@
+{
+  "name": "NETS Field CRM",
+  "description": "Field sales and institutional visit CRM with GPS punch-in, multi-staff territory management, GST quotation builder, and A4 PDF preview.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

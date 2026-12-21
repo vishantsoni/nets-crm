@@ -1,0 +1,936 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="sidebar" class="w-56 shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">NETS Field CRM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Console</span>
+            </div>
+          </div>
+          <button id="sidebar-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+            <span id="sidebar-toggle-icon" class="material-symbols-outlined text-title-sm" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" aria-current="page">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Dashboard (All Report)</span>
+          </a>
+          <a href="#staff-list" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">badge</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff List</span>
+          </a>
+          <a href="#staff-report" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">analytics</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff-Wise Report</span>
+          </a>
+          <a href="#locations" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Locations &amp; Schools</span>
+          </a>
+          <a href="#quotations" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">request_quote</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Quotations &amp; Orders</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">account_balance</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Company &amp; Bank Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+          <div class="sidebar-label flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">GPS Sync Active</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">18 field reps online</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-0">
+          <!-- Date Range Filter -->
+          <div class="relative">
+            <label for="filter-date" class="sr-only">Date Range</label>
+            <select id="filter-date" class="pl-gutter-sm pr-gutter-lg py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+              <option value="today">Today (21 Dec 2026)</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="month">This Month</option>
+              <option value="quarter">Q4 FY 2026-27</option>
+            </select>
+          </div>
+
+          <!-- Location Dropdown Filter -->
+          <div class="relative">
+            <label for="filter-location" class="sr-only">Location</label>
+            <select id="filter-location" class="pl-gutter-sm pr-gutter-lg py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+              <option value="all">All Locations</option>
+              <option value="Pune West">Pune West</option>
+              <option value="South Delhi">South Delhi</option>
+              <option value="Bengaluru East">Bengaluru East</option>
+              <option value="Hyderabad Central">Hyderabad Central</option>
+              <option value="Jaipur North">Jaipur North</option>
+            </select>
+          </div>
+
+          <!-- Staff Dropdown Filter -->
+          <div class="relative">
+            <label for="filter-staff" class="sr-only">Staff Member</label>
+            <select id="filter-staff" class="pl-gutter-sm pr-gutter-lg py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+              <option value="all">All Staff</option>
+              <option value="Rajesh Kulkarni">Rajesh Kulkarni</option>
+              <option value="Priya Nair">Priya Nair</option>
+              <option value="Vikram Deshmukh">Vikram Deshmukh</option>
+              <option value="Ananya Sharma">Ananya Sharma</option>
+              <option value="Suresh Iyer">Suresh Iyer</option>
+            </select>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative flex-1 min-w-[220px] max-w-sm">
+            <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="Search institution, staff, quote..." aria-label="Search institution, staff, or quote" class="w-full pl-9 pr-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+        </div>
+
+        <!-- Admin Profile Avatar -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="text-right hidden sm:flex flex-col">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Arvind Kumar</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">National Sales Admin</span>
+          </div>
+          <button type="button" aria-label="Admin profile menu for Arvind Kumar" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+            <span data-design-text-token="label-lg">AK</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Workspace -->
+      <main class="p-gutter-lg pb-24 flex flex-col gap-gutter-lg flex-1">
+
+        <!-- Page Heading Row -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Field Sales Operations</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Real-time institutional visits, GPS punch-ins, and quotation pipeline</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="export-csv-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg">Export Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards Row -->
+        <section aria-label="Key Performance Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+
+          <!-- KPI 1: Total Assigned Leads -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Total Assigned Leads</h2>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">assignment_ind</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="display-md" class="font-headline text-display-md text-on-surface tabular-nums">1,284</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">+12.4%</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">18 active school zones</p>
+          </article>
+
+          <!-- KPI 2: Today's Live Visits -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Today&#39;s Live Visits</h2>
+              <span class="w-8 h-8 rounded bg-emerald-container text-on-emerald-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">location_on</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="display-md" class="font-headline text-display-md text-on-surface tabular-nums">42</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full">38 GPS Verified</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">4 Faculty Residence meets</p>
+          </article>
+
+          <!-- KPI 3: Quotations Sent (₹) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Quotations Sent (₹)</h2>
+              <span class="w-8 h-8 rounded bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">request_quote</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="display-md" class="font-headline text-display-md text-on-surface tabular-nums">₹18.45L</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">27 Sent</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Avg ₹68,333 per school</p>
+          </article>
+
+          <!-- KPI 4: Orders Confirmed -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Orders Confirmed</h2>
+              <span class="w-8 h-8 rounded bg-emerald-container text-on-emerald-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">verified</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="display-md" class="font-headline text-display-md text-on-surface tabular-nums">19</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">₹11.20L</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">54.2% quote conversion</p>
+          </article>
+
+        </section>
+
+        <!-- Split Layout: Left 65% (8 cols) All Report Table | Right 35% (4 cols) Live Activity Feed -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left 65%: Filterable All Report Data Table -->
+          <div class="lg:col-span-8 min-w-0">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-hidden">
+              <!-- Table Toolbar -->
+              <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">All Report</h2>
+                  <span id="visible-row-count" data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">7 records</span>
+                </div>
+                <div class="flex items-center gap-gutter-xs" role="group" aria-label="Filter by status">
+                  <button type="button" data-status-filter="all" class="status-pill-btn px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-sm">All</span>
+                  </button>
+                  <button type="button" data-status-filter="Open" class="status-pill-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-sm">Open</span>
+                  </button>
+                  <button type="button" data-status-filter="Closed" class="status-pill-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm cursor-pointer transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-sm">Closed</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Responsive Table Wrapper -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-container-low border-b border-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Institution Name</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Location</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Assigned Staff</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider min-w-[124px]">
+                        <span data-design-text-token="label-sm">Punch-In Time &amp; GPS</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Status</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Next Visit Date</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                        <span data-design-text-token="label-sm">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-table-body" class="divide-y divide-outline-variant">
+
+                    <!-- Row 1 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="South Delhi" data-staff="Ananya Sharma" data-status="Open" data-search="delhi public school rk puram south delhi ananya sharma qt-2041">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Delhi Public School, R.K. Puram</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">CBSE K-12 • Smart Lab</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">South Delhi</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Ananya Sharma</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">09:42 AM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">24 Dec 2026</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for Delhi Public School, R.K. Puram (Ananya Sharma — 09:42 AM GPS Verified)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Quotation #QT-2041 — ₹4,85,000 for Delhi Public School, R.K. Puram&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 2 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="Pune West" data-staff="Rajesh Kulkarni" data-status="Open" data-search="st xaviers junior college pune west rajesh kulkarni qt-2039">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">St. Xavier&#39;s Junior College</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">State Board • Library ERP</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pune West</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Rajesh Kulkarni</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">10:18 AM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">23 Dec 2026</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for St. Xavier\&#39;s Junior College (Rajesh Kulkarni — 10:18 AM GPS Verified)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Quotation #QT-2039 — ₹2,60,000 for St. Xavier\&#39;s Junior College&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 3 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="Bengaluru East" data-staff="Priya Nair" data-status="Open" data-search="national public school indiranagar bengaluru east priya nair qt-2036">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">National Public School, Indiranagar</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">ICSE K-12 • Robotics Kit</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bengaluru East</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Priya Nair</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">11:05 AM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">26 Dec 2026</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for National Public School, Indiranagar (Priya Nair — 11:05 AM GPS Verified)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Quotation #QT-2036 — ₹6,40,000 for National Public School&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 4 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="Hyderabad Central" data-staff="Suresh Iyer" data-status="Closed" data-search="chaitanya institute of technology hyderabad central suresh iyer qt-2028">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Chaitanya Institute of Tech</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Engineering • Order Confirmed</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Hyderabad Central</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Suresh Iyer</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">11:34 AM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-closed" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Closed</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Completed</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for Chaitanya Institute of Tech (Suresh Iyer — Order Signed)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Confirmed Order #PO-8842 — ₹5,10,000 for Chaitanya Institute of Tech&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 5 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="Jaipur North" data-staff="Vikram Deshmukh" data-status="Open" data-search="maharaja sawai man singh vidyalaya jaipur north vikram deshmukh qt-2044">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Maharaja Sawai Man Singh Vidyalaya</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">CBSE K-12 • Audio-Visual</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Jaipur North</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Vikram Deshmukh</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">12:10 PM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">28 Dec 2026</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for Maharaja Sawai Man Singh Vidyalaya (Vikram Deshmukh — 12:10 PM)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Quotation #QT-2044 — ₹3,15,000 for Maharaja Sawai Man Singh Vidyalaya&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 6 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="Pune West" data-staff="Rajesh Kulkarni" data-status="Closed" data-search="symphony international academy pune west rajesh kulkarni qt-2021">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Symphony International Academy</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">IB Continuum • Renewal</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pune West</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Rajesh Kulkarni</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">01:45 PM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-closed" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Closed</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Completed</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for Symphony International Academy (Rajesh Kulkarni — Renewal Closed)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Confirmed Order #PO-8835 — ₹1,45,000 for Symphony International Academy&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Row 7 -->
+                    <tr class="report-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-location="South Delhi" data-staff="Ananya Sharma" data-status="Open" data-search="modern school vasant vihar south delhi ananya sharma qt-2046">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col">
+                          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Modern School, Vasant Vihar</span>
+                          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">CBSE K-12 • Science Wing</span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">South Delhi</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Ananya Sharma</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <div class="flex flex-col items-start gap-gutter-xs">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">02:20 PM</span>
+                          <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                            <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                            <span data-design-text-token="label-sm">GPS Verified</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span data-design-text-token="label-sm">Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">29 Dec 2026</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md text-right">
+                        <div class="flex flex-col items-end gap-gutter-xs">
+                          <button type="button" onclick="openDetailToast(&#39;Visit log for Modern School, Vasant Vihar (Ananya Sharma — 02:20 PM)&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm hover:bg-primary hover:text-on-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Visit</span>
+                          </button>
+                          <button type="button" onclick="openDetailToast(&#39;Quotation #QT-2046 — ₹3,90,000 for Modern School, Vasant Vihar&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+                            <span data-design-text-token="label-sm">View Quote</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Empty State when filtered -->
+              <div id="empty-table-state" hidden class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-lg text-on-surface-variant" aria-hidden="true">filter_list_off</span>
+                <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No matching visit reports</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Adjust your location, staff, or status filters to view records.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 35%: Live Activity Feed -->
+          <aside class="lg:col-span-4 min-w-0">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col">
+              <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Live Activity Feed</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Recent GPS punch-ins &amp; outside meetings</p>
+                </div>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                  <span>Live</span>
+                </span>
+              </header>
+
+              <!-- Activity Timeline List -->
+              <div class="divide-y divide-outline-variant">
+
+                <!-- Feed Item 1: Outside Meeting (Faculty Residence) -->
+                <div class="p-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</span>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Rajesh Kulkarni</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Met Prof. Arvind Joshi (Dean)</p>
+                      </div>
+                    </div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02:48 PM</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-xs pl-10">
+                    <span data-component-id="badge-faculty" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">home_pin</span>
+                      <span data-design-text-token="label-sm">Faculty Residence</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kothrud, Pune West</span>
+                  </div>
+                </div>
+
+                <!-- Feed Item 2: GPS Punch-in -->
+                <div class="p-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center shrink-0">AS</span>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Ananya Sharma</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Punched in at Modern School</p>
+                      </div>
+                    </div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02:20 PM</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-xs pl-10">
+                    <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                      <span data-design-text-token="label-sm">GPS Verified</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">28.56° N, 77.16° E</span>
+                  </div>
+                </div>
+
+                <!-- Feed Item 3: Outside Meeting (Faculty Residence) -->
+                <div class="p-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">PN</span>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Priya Nair</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Demo review with Dr. Meenakshi Rao</p>
+                      </div>
+                    </div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01:55 PM</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-xs pl-10">
+                    <span data-component-id="badge-faculty" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">home_pin</span>
+                      <span data-design-text-token="label-sm">Faculty Residence</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">HAL 2nd Stage, Bengaluru</span>
+                  </div>
+                </div>
+
+                <!-- Feed Item 4: GPS Punch-in -->
+                <div class="p-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center shrink-0">VD</span>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Vikram Deshmukh</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Punched in at Maharaja Vidyalaya</p>
+                      </div>
+                    </div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12:10 PM</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-xs pl-10">
+                    <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                      <span data-design-text-token="label-sm">GPS Verified</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">26.89° N, 75.81° E</span>
+                  </div>
+                </div>
+
+                <!-- Feed Item 5: GPS Punch-in + Order -->
+                <div class="p-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center shrink-0">SI</span>
+                      <div>
+                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Suresh Iyer</p>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Order #PO-8842 confirmed</p>
+                      </div>
+                    </div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">11:34 AM</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-xs pl-10">
+                    <span data-component-id="badge-gps" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-sm text-emerald" aria-hidden="true">location_on</span>
+                      <span data-design-text-token="label-sm">GPS Verified</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Chaitanya Tech, Hyderabad</span>
+                  </div>
+                </div>
+
+              </div>
+
+              <footer class="px-gutter-lg py-gutter-sm border-t border-outline-variant bg-surface flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Updated just now</span>
+                <button type="button" onclick="openDetailToast(&#39;Showing all 42 live GPS punch-ins and outside meetings for today.&#39;)" class="font-label text-label-lg text-primary hover:underline cursor-pointer">
+                  <span data-design-text-token="label-lg">View Full Log</span>
+                </button>
+              </footer>
+            </article>
+          </aside>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightweight Interactive Toast for Action Feedback -->
+  <div id="action-toast" hidden role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface-container-lowest px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm max-w-md">
+    <span class="material-symbols-outlined text-title-md text-emerald" aria-hidden="true">check_circle</span>
+    <span id="action-toast-text" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+    <button type="button" onclick="document.getElementById(&#39;action-toast&#39;).hidden = true" aria-label="Dismiss notification" class="ml-gutter-sm text-surface-container hover:text-surface-container-lowest cursor-pointer">
+      <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarLabels = document.querySelectorAll('.sidebar-label');
+      let collapsed = false;
+
+      sidebarToggle.addEventListener('click', function () {
+        collapsed = !collapsed;
+        if (collapsed) {
+          sidebar.classList.remove('w-56');
+          sidebar.classList.add('w-20');
+          sidebarLabels.forEach(function (el) { el.hidden = true; });
+        } else {
+          sidebar.classList.remove('w-20');
+          sidebar.classList.add('w-56');
+          sidebarLabels.forEach(function (el) { el.hidden = false; });
+        }
+      });
+
+      const locationFilter = document.getElementById('filter-location');
+      const staffFilter = document.getElementById('filter-staff');
+      const searchInput = document.getElementById('search-input');
+      const statusButtons = document.querySelectorAll('.status-pill-btn');
+      const rows = document.querySelectorAll('.report-row');
+      const countBadge = document.getElementById('visible-row-count');
+      const emptyState = document.getElementById('empty-table-state');
+      let activeStatus = 'all';
+
+      function applyFilters() {
+        const loc = locationFilter.value;
+        const staff = staffFilter.value;
+        const query = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+          const matchLoc = loc === 'all' || row.dataset.location === loc;
+          const matchStaff = staff === 'all' || row.dataset.staff === staff;
+          const matchStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
+          const matchQuery = !query || row.dataset.search.includes(query);
+
+          if (matchLoc && matchStaff && matchStatus && matchQuery) {
+            row.hidden = false;
+            visible++;
+          } else {
+            row.hidden = true;
+          }
+        });
+
+        countBadge.textContent = visible + (visible === 1 ? ' record' : ' records');
+        emptyState.hidden = visible > 0;
+      }
+
+      locationFilter.addEventListener('change', applyFilters);
+      staffFilter.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applyFilters);
+
+      statusButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeStatus = btn.dataset.statusFilter;
+          statusButtons.forEach(function (b) {
+            if (b.dataset.statusFilter === activeStatus) {
+              b.className = 'status-pill-btn px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer transition-colors duration-state-change ease-state-change';
+            } else {
+              b.className = 'status-pill-btn px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label text-label-sm cursor-pointer transition-colors duration-state-change ease-state-change';
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      let toastTimer;
+      window.openDetailToast = function (msg) {
+        const toast = document.getElementById('action-toast');
+        const text = document.getElementById('action-toast-text');
+        text.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 4000);
+      };
+
+      document.getElementById('export-csv-btn').addEventListener('click', function () {
+        window.openDetailToast('Prepared All Report summary for export (' + countBadge.textContent + ').');
+      });
+    })();
+  </script>
+
+
+</body></html>

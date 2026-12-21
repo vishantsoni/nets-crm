@@ -1,0 +1,669 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Locations &amp; Institutions Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="sidebar" class="w-56 shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">NETS Field CRM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Console</span>
+            </div>
+          </div>
+          <button id="sidebar-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../nets-field-crm-dashboard/NETSFieldCRMDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Dashboard (All Report)</span>
+          </a>
+          <a href="../staff-list/StaffList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">badge</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff List</span>
+          </a>
+          <a href="../staff-wise-report/StaffWiseReport.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">analytics</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff-Wise Report</span>
+          </a>
+          <a href="#locations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" aria-current="page">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">school</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Locations &amp; Schools</span>
+          </a>
+          <a href="#quotations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">request_quote</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Quotations &amp; Orders</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">account_balance</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Company &amp; Bank Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+          <div class="sidebar-label flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">GPS Sync Active</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">18 field reps online</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Action Bar -->
+      <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="relative flex-1 min-w-[200px] max-w-xs">
+          <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="school-search" type="search" placeholder="Search locations or schools..." aria-label="Search locations or schools" class="w-full pl-9 pr-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <button type="button" onclick="showActionToast(&#39;Opened Add Location dialog&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">add_location_alt</span>
+            <span data-design-text-token="label-lg">+ Add Location</span>
+          </button>
+
+          <button type="button" onclick="showActionToast(&#39;Opened Add School Manually form&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">domain_add</span>
+            <span data-design-text-token="label-lg">+ Add School Manually</span>
+          </button>
+
+          <button id="open-import-modal-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Import Excel / CSV</span>
+          </button>
+
+          <button type="button" aria-label="Admin profile menu for Arvind Kumar" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center border border-outline-variant cursor-pointer">
+            <span data-design-text-token="label-lg">AK</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="p-gutter-lg pb-24 flex flex-col gap-gutter-lg flex-1">
+
+        <!-- Page Heading -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Locations &amp; Institutions Management</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Organize regional territories, assign multiple field staff, and manage school directories</p>
+          </div>
+        </div>
+
+        <!-- Split Panel: Left Locations (4 cols) | Right Schools Table (8 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Panel: Locations List -->
+          <div class="lg:col-span-4 min-w-0 flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-hidden">
+              <header class="px-gutter-md py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Locations</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">5 zones</span>
+              </header>
+
+              <div id="locations-list" class="divide-y divide-outline-variant">
+
+                <!-- Location 1 (Active) -->
+                <div class="location-card p-gutter-md bg-primary-container cursor-pointer transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-sm" data-location="Meerut Zone">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-container">Meerut Zone</h3>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18 Schools &amp; Institutes</p>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full">Selected</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center -space-x-2" aria-label="Assigned staff">
+                      <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">AS</span>
+                      <span class="w-7 h-7 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">VD</span>
+                      <span class="w-7 h-7 rounded-full bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">+2</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); showActionToast(&#39;Assign Multi-Staff for Meerut Zone&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                      <span data-design-text-token="label-sm">Assign Multi-Staff</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Location 2 -->
+                <div class="location-card p-gutter-md hover:bg-surface cursor-pointer transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-sm" data-location="Bangalore Highway">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Bangalore Highway</h3>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">24 Schools &amp; Institutes</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center -space-x-2" aria-label="Assigned staff">
+                      <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">PN</span>
+                      <span class="w-7 h-7 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">SI</span>
+                      <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">MK</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); showActionToast(&#39;Assign Multi-Staff for Bangalore Highway&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                      <span data-design-text-token="label-sm">Assign Multi-Staff</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Location 3 -->
+                <div class="location-card p-gutter-md hover:bg-surface cursor-pointer transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-sm" data-location="Tiptur">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Tiptur</h3>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">12 Schools &amp; Institutes</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center -space-x-2" aria-label="Assigned staff">
+                      <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">PN</span>
+                      <span class="w-7 h-7 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">RK</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); showActionToast(&#39;Assign Multi-Staff for Tiptur&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                      <span data-design-text-token="label-sm">Assign Multi-Staff</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Location 4 -->
+                <div class="location-card p-gutter-md hover:bg-surface cursor-pointer transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-sm" data-location="Pune West">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Pune West</h3>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">21 Schools &amp; Institutes</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center -space-x-2" aria-label="Assigned staff">
+                      <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">RK</span>
+                      <span class="w-7 h-7 rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">VD</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); showActionToast(&#39;Assign Multi-Staff for Pune West&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                      <span data-design-text-token="label-sm">Assign Multi-Staff</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Location 5 -->
+                <div class="location-card p-gutter-md hover:bg-surface cursor-pointer transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-sm" data-location="South Delhi">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">South Delhi</h3>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">19 Schools &amp; Institutes</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <div class="flex items-center -space-x-2" aria-label="Assigned staff">
+                      <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">AS</span>
+                      <span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest">+1</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); showActionToast(&#39;Assign Multi-Staff for South Delhi&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-lowest text-primary font-label text-label-sm hover:bg-surface-container-low cursor-pointer">
+                      <span data-design-text-token="label-sm">Assign Multi-Staff</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Schools / Institutes Table -->
+          <div class="lg:col-span-8 min-w-0">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-hidden">
+              <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 id="selected-location-heading" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Meerut Zone — Schools &amp; Institutes</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Assigned to Ananya Sharma, Vikram Deshmukh, and 2 others</p>
+                </div>
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">4 Open</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-container text-on-surface-variant px-gutter-sm py-gutter-xs rounded-full tabular-nums">2 Closed</span>
+                </div>
+              </header>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-container-low border-b border-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Name</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Address</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Contact Person</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Phone</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Status</span>
+                      </th>
+                      <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        <span data-design-text-token="label-sm">Closed By</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="schools-table-body" class="divide-y divide-outline-variant">
+
+                    <!-- School 1 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dewan Public School</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">220 West End Road, Meerut Cantt</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Dr. Alok Verma</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 98370 14210</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span>Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">—</span>
+                      </td>
+                    </tr>
+
+                    <!-- School 2 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">St. Mary&#39;s Academy</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cariappa Street, Meerut Cantt</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Rev. Bro. Thomas</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 98371 65090</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                          <span>Closed</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Ananya Sharma</span>
+                      </td>
+                    </tr>
+
+                    <!-- School 3 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Meerut Institute of Engg.</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">NH-58 Bypass, Baghpat Crossing</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Prof. R.K. Tyagi</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 97190 44312</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span>Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">—</span>
+                      </td>
+                    </tr>
+
+                    <!-- School 4 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Sophia Girls&#39; School</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Mall Road, Meerut Cantt</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sr. Mary Joseph</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 98374 88120</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                          <span>Closed</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Vikram Deshmukh</span>
+                      </td>
+                    </tr>
+
+                    <!-- School 5 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">K.L. International School</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Garh Road, Somdutt Vihar</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sudhanshu Gupta</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 94122 39011</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span>Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">—</span>
+                      </td>
+                    </tr>
+
+                    <!-- School 6 -->
+                    <tr class="school-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Dayawati Modi Academy</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Modipuram, NH-58</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Dr. Ritu Dewan</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">+91 98375 20194</span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald" aria-hidden="true"></span>
+                          <span>Open</span>
+                        </span>
+                      </td>
+                      <td class="px-gutter-sm py-gutter-md">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">—</span>
+                      </td>
+                    </tr>
+
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Import Excel / CSV Modal (Hidden by default) -->
+  <div id="import-modal-backdrop" hidden class="fixed inset-0 z-40 bg-on-surface/40 flex items-center justify-center p-gutter-md">
+    <section role="dialog" aria-modal="true" aria-labelledby="import-modal-title" class="w-full max-w-2xl bg-surface-container-lowest border border-outline-variant rounded-lg shadow-xl overflow-hidden">
+      <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 id="import-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Import Excel / CSV</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bulk upload schools and institutions into Meerut Zone</p>
+        </div>
+        <button id="close-import-modal-btn" type="button" aria-label="Close modal" class="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low inline-flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Drag and Drop Zone -->
+        <div class="border-2 border-dashed border-primary rounded-md bg-surface p-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
+          <span class="w-11 h-11 rounded-full bg-primary-container text-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_upload</span>
+          </span>
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Drag &amp; drop your .xlsx or .csv file here</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Maximum file size 10 MB • Up to 2,500 rows per upload</p>
+          <button type="button" onclick="showActionToast(&#39;Prepared sample Excel template for download&#39;)" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Download Sample Template (.xlsx)</span>
+          </button>
+        </div>
+
+        <!-- Column Preview Mapping -->
+        <div class="border border-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Column Preview Mapping</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-emerald-container text-on-emerald-container px-gutter-sm py-gutter-xs rounded-full">5 / 5 Columns Matched</span>
+          </div>
+          <div class="divide-y divide-outline-variant">
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">School_Name</span>
+              <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">arrow_forward</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Institution Name</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Street_Address</span>
+              <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">arrow_forward</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Address</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Principal_Contact</span>
+              <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">arrow_forward</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Contact Person</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface flex items-center justify-end gap-gutter-sm">
+        <button id="cancel-import-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low cursor-pointer">
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button id="confirm-import-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 cursor-pointer">
+          <span data-design-text-token="label-lg">Import Institutions</span>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Action Toast -->
+  <div id="action-toast" hidden role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface-container-lowest px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-title-md text-emerald" aria-hidden="true">check_circle</span>
+    <span id="action-toast-text" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarLabels = document.querySelectorAll('.sidebar-label');
+      let collapsed = false;
+
+      sidebarToggle.addEventListener('click', function () {
+        collapsed = !collapsed;
+        if (collapsed) {
+          sidebar.classList.remove('w-56');
+          sidebar.classList.add('w-20');
+          sidebarLabels.forEach(function (el) { el.hidden = true; });
+        } else {
+          sidebar.classList.remove('w-20');
+          sidebar.classList.add('w-56');
+          sidebarLabels.forEach(function (el) { el.hidden = false; });
+        }
+      });
+
+      const locationCards = document.querySelectorAll('.location-card');
+      const locHeading = document.getElementById('selected-location-heading');
+      locationCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          locationCards.forEach(function (c) {
+            c.classList.remove('bg-primary-container');
+            c.classList.add('hover:bg-surface');
+          });
+          card.classList.add('bg-primary-container');
+          card.classList.remove('hover:bg-surface');
+          locHeading.textContent = card.dataset.location + ' — Schools & Institutes';
+        });
+      });
+
+      const modal = document.getElementById('import-modal-backdrop');
+      document.getElementById('open-import-modal-btn').addEventListener('click', function () {
+        modal.hidden = false;
+      });
+      document.getElementById('close-import-modal-btn').addEventListener('click', function () {
+        modal.hidden = true;
+      });
+      document.getElementById('cancel-import-modal-btn').addEventListener('click', function () {
+        modal.hidden = true;
+      });
+      document.getElementById('confirm-import-btn').addEventListener('click', function () {
+        modal.hidden = true;
+        window.showActionToast('Imported institutions into selected location.');
+      });
+
+      let timer;
+      window.showActionToast = function (msg) {
+        const toast = document.getElementById('action-toast');
+        document.getElementById('action-toast-text').textContent = msg;
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.hidden = true; }, 3500);
+      };
+    })();
+  </script>
+
+
+</body></html>

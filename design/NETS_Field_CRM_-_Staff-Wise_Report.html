@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Staff-Wise Report</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Collapsible Sidebar -->
+    <aside id="sidebar" class="w-56 shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">NETS Field CRM</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Console</span>
+            </div>
+          </div>
+          <button id="sidebar-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../nets-field-crm-dashboard/NETSFieldCRMDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Dashboard (All Report)</span>
+          </a>
+          <a href="../staff-list/StaffList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">badge</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff List</span>
+          </a>
+          <a href="#staff-report" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change" aria-current="page">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">analytics</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Staff-Wise Report</span>
+          </a>
+          <a href="#locations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Locations &amp; Schools</span>
+          </a>
+          <a href="#quotations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">request_quote</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Quotations &amp; Orders</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">account_balance</span>
+            <span class="sidebar-label" data-design-text-token="label-lg">Company &amp; Bank Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md border-t border-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald shrink-0" aria-hidden="true"></span>
+          <div class="sidebar-label flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">GPS Sync Active</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">18 field reps online</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-0">
+          <select aria-label="Date range" class="pl-gutter-sm pr-gutter-lg py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+            <option>This Month (Dec 2026)</option>
+            <option>Last 7 Days</option>
+            <option>Q4 FY 2026-27</option>
+          </select>
+
+          <div class="relative flex-1 min-w-[220px] max-w-sm">
+            <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="report-search" type="search" placeholder="Filter by staff name or zone..." aria-label="Filter by staff name or zone" class="w-full pl-9 pr-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <button id="export-excel-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">table_view</span>
+            <span data-design-text-token="label-lg">Export Excel</span>
+          </button>
+
+          <button type="button" aria-label="Admin profile menu for Arvind Kumar" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center border border-outline-variant cursor-pointer">
+            <span data-design-text-token="label-lg">AK</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="p-gutter-lg pb-24 flex flex-col gap-gutter-lg flex-1">
+
+        <!-- Page Heading -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Staff-Wise Report</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Per-representative visit productivity, follow-up pipeline, quotations, and closure ratio</p>
+          </div>
+        </div>
+
+        <!-- Staff-Wise Summary Table -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Staff Name</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">Total Assigned</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">Visits Completed</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">Follow-ups Tomorrow</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">Quotations Generated</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">Orders Closed</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider min-w-[210px]">
+                    <span data-design-text-token="label-sm">Open vs Closed</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+
+                <!-- Row 1 -->
+                <tr class="perf-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-search="ananya sharma south delhi">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">AS</span>
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Ananya Sharma</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">South Delhi</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">64</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">52</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">9</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="flex flex-col items-end">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">₹5,40,000</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">8 quotes</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm tabular-nums">5</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">22 Open</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-emerald-container tabular-nums">42 Closed (66%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden flex">
+                        <div class="h-full bg-emerald rounded-full" style="width: 66%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="perf-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-search="rajesh kulkarni pune west">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">RK</span>
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Rajesh Kulkarni</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pune West</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">58</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">46</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">7</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="flex flex-col items-end">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">₹4,15,000</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">6 quotes</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm tabular-nums">4</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">24 Open</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-emerald-container tabular-nums">34 Closed (59%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden flex">
+                        <div class="h-full bg-emerald rounded-full" style="width: 59%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="perf-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-search="priya nair bengaluru east">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">PN</span>
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Priya Nair</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bengaluru East</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">52</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">41</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">11</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="flex flex-col items-end">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">₹6,40,000</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">7 quotes</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm tabular-nums">5</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">19 Open</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-emerald-container tabular-nums">33 Closed (63%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden flex">
+                        <div class="h-full bg-emerald rounded-full" style="width: 63%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr class="perf-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-search="suresh iyer hyderabad central">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">SI</span>
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Suresh Iyer</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hyderabad Central</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">45</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">39</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">4</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="flex flex-col items-end">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">₹5,10,000</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">4 quotes</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm tabular-nums">3</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">13 Open</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-emerald-container tabular-nums">32 Closed (71%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden flex">
+                        <div class="h-full bg-emerald rounded-full" style="width: 71%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr class="perf-row hover:bg-surface transition-colors duration-state-change ease-state-change" data-search="vikram deshmukh jaipur north">
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-8 h-8 rounded-full bg-primary-container text-primary font-label text-label-sm flex items-center justify-center shrink-0">VD</span>
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Vikram Deshmukh</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Jaipur North</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">40</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">28</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">6</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <div class="flex flex-col items-end">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">₹3,15,000</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2 quotes</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm tabular-nums">2</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between">
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">22 Open</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-emerald-container tabular-nums">18 Closed (45%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden flex">
+                        <div class="h-full bg-emerald rounded-full" style="width: 45%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Export Toast -->
+  <div id="excel-toast" hidden role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 bg-on-surface text-surface-container-lowest px-gutter-md py-gutter-sm rounded-md shadow-lg flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-title-md text-emerald" aria-hidden="true">check_circle</span>
+    <span data-design-text-token="body-sm" class="font-body text-body-sm">Staff-Wise Report Excel (.xlsx) ready.</span>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebarLabels = document.querySelectorAll('.sidebar-label');
+      let collapsed = false;
+
+      sidebarToggle.addEventListener('click', function () {
+        collapsed = !collapsed;
+        if (collapsed) {
+          sidebar.classList.remove('w-56');
+          sidebar.classList.add('w-20');
+          sidebarLabels.forEach(function (el) { el.hidden = true; });
+        } else {
+          sidebar.classList.remove('w-20');
+          sidebar.classList.add('w-56');
+          sidebarLabels.forEach(function (el) { el.hidden = false; });
+        }
+      });
+
+      const searchInput = document.getElementById('report-search');
+      const rows = document.querySelectorAll('.perf-row');
+      searchInput.addEventListener('input', function () {
+        const q = searchInput.value.trim().toLowerCase();
+        rows.forEach(function (r) {
+          r.hidden = !(!q || r.dataset.search.includes(q));
+        });
+      });
+
+      const exportBtn = document.getElementById('export-excel-btn');
+      const toast = document.getElementById('excel-toast');
+      let timer;
+      exportBtn.addEventListener('click', function () {
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.hidden = true; }, 3500);
+      });
+    })();
+  </script>
+
+
+</body></html>

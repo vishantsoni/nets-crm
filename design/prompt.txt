@@ -1,0 +1,48 @@
+You are a senior full-stack PHP developer. I have designed the UI in Google Stitch for **NETS Field Sales & Institution CRM**. Build the complete, production-ready web application using **PHP 8.x + MySQLi (prepared statements)** connecting my Stitch HTML/Tailwind UI to a real MySQL database.
+### 1. Tech Stack & Security
+- **Backend:** Core PHP 8.x with **MySQLi** (`new mysqli(...)`), strictly using prepared statements (`$stmt->prepare()`, `bind_param()`) to prevent SQL injection.
+- **Database:** MySQL / MariaDB (`utf8mb4_unicode_ci`).
+- **Frontend:** Keep the exact Stitch UI design (Tailwind CSS, Primary Indigo `#1E3A8A`, Accent Emerald `#059669`, Warning Amber `#D97706`, Danger Rose `#DC2626`, Light background `#F8FAFC`).
+- **Auth & Sessions:** PHP Sessions (`$_SESSION`), `password_hash()` / `password_verify()`, strict role-based middleware (`admin` vs `staff`).
+- **Excel/CSV Import & Export:** Simple CSV import/export via native PHP `fgetcsv()` / `fputcsv()` (no heavy dependency needed; optionally SheetJS on frontend for `.xlsx`).
+- **PDF Print:** Clean A4 print CSS (`@media print`) matching the exact `NETS/Q/1001` quotation layout.
+### 2. Core Functional Requirements
+#### A. Admin Panel (`/admin/*`)
+1. **Staff Management:** Create, edit, activate/deactivate staff (`name`, `phone`, `email`, `password`, `role`).
+2. **Locations & Institutions:**
+   - Add Locations (City/Zone/Area).
+   - Add Schools/Institutes inside a location **manually** AND via **Excel/CSV bulk import** (with duplicate check).
+   - **Multi-Staff Assignment:** Many-to-many mapping (`staff_locations` table) so multiple staff can be assigned to one location.
+3. **All Report Dashboard:** Filterable feed of all visits, GPS punch-in coordinates & timestamps, outside meetings, quotations, orders, and lead statuses.
+4. **Staff-Wise Report:** Summary metrics per staff (Assigned Leads, Visits Completed, Tomorrow's Follow-ups, Quotations Count & ₹ Value, Orders Confirmed, Open vs Closed) + CSV/Excel export.
+5. **Company & Bank Settings:** Editable profile (Default: `NETS`, `B-575, Ganga Nagar, Mawana Road, Meerut - 250001, Uttar Pradesh`, Phone: `9456030177`, GSTIN: `09AUFPS8815E1ZA`), Bank Account Details (Bank Name, Account No, IFSC Code, Branch), and default Dispatch Time / Payment Terms / Terms & Conditions.
+#### B. Staff Panel (`/staff/*`, Mobile-First)
+1. **Assigned Open School List:**
+   - Staff only sees institutions from locations assigned to them.
+   - **CRITICAL VISIBILITY RULE:** Once ANY staff marks an institution as `closed`, it MUST immediately hide from the open list for ALL staff assigned to that same location. Admin continues to see all closed leads in All Report.
+2. **1-Day Before Follow-Up Alert:**
+   - Query: `next_visit_date = DATE_ADD(CURDATE(), INTERVAL 1 DAY)` where `status = 'open'`. Show prominently in an Amber alert banner ("Tomorrow's Follow-Ups").
+3. **Live GPS Punch-In:**
+   - Use browser `navigator.geolocation.getCurrentPosition()` to send `punch_lat` and `punch_lng`, saved with server timestamp (`NOW()`).
+4. **Outside Meeting Support:**
+   - Toggle: **"Outside Meeting (e.g., Faculty Residence)"**. Keeps the visit linked to the selected `institution_id`, captures live GPS of the actual meeting spot, and saves `meeting_place_note`.
+5. **Daily Visit Form Fields:**
+   - Institution Name (auto-filled), Address & Location (auto-filled + outside meeting override)
+   - Person Name, Mobile No, Designation
+   - Discussion, Focus Products, Final Discussion
+   - Next Visit Plan Date (triggers alert 1 day prior)
+   - Order Status (`no_order` / `quotation_needed` / `order_confirmed`)
+   - Actions: **Save Visit**, **Create Quotation**, **Close Lead**.
+#### C. Quotation & Order Builder (`NETS/Q/1001` Format)
+1. Auto-fill customer details from the institution/visit.
+2. Dynamic line-items table (`description`, `hsn`, `qty`, `unit`, `rate`, `gst_percent`, `tax_amount`, `line_total`) with auto-calculation of Taxable Total, GST Total, Other Charges, Grand Total, and **Amount in Words (Indian Rupee format)**.
+3. **Party-Wise Editable Terms:** Pre-filled from `company_settings`, editable per quotation (`dispatch_time`, `payment_terms`, `terms_conditions`).
+4. **Mandatory Bank & Payment Clause:** Save a snapshot of Bank Account No & IFSC Code with every quotation and print the bold note: **"All payments will be made in Bank accounts Only."**
+5. **1-Click Convert to Order:** Converts quotation to `orders` table with auto-generated Order No.
+### 3. Output Deliverables (Step-by-Step)
+Please generate:
+1. Complete `database.sql` schema with foreign keys, indexes, and sample seed data (1 Admin, 2 Staff, 2 Locations, sample schools, and `NETS` company settings).
+2. `config/db.php` (MySQLi connection) + `config/auth.php` (session & RBAC helpers).
+3. All Admin & Staff PHP pages wired to MySQLi prepared statements.
+4. `ajax/` endpoints for live GPS punch-in, CSV import, multi-staff assignment, and lead closing.
+5. Exact A4 printable quotation page (`quotations/print.php?id=...`). You can hotlink images from the html

@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NETS Field CRM — Create Staff Drawer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04538aff3d471ffd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1E3A8A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF0FF',
+        'on-primary-container': '#00164E',
+        'emerald': '#059669',
+        'on-emerald': '#002114',
+        'emerald-container': '#BEFFDC',
+        'on-emerald-container': '#003825',
+        'warning': '#95491C',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE6',
+        'on-warning-container': '#341100',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'surface': '#F8FAFC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF1F3',
+        'surface-container': '#E0E3E5',
+        'on-surface': '#191C1E',
+        'on-surface-variant': '#444651',
+        'outline': '#757682',
+        'outline-variant': '#E0E3E5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-surface relative">
+
+    <!-- Background Staff List Shell -->
+    <aside class="w-56 shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between">
+      <div>
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-tight">NETS Field CRM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Console</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../nets-field-crm-dashboard/NETSFieldCRMDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard (All Report)</span>
+          </a>
+          <a href="../staff-list/StaffList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg" aria-current="page">
+            <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Staff List</span>
+          </a>
+          <a href="../staff-wise-report/StaffWiseReport.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Staff-Wise Report</span>
+          </a>
+          <a href="#locations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg">Locations &amp; Schools</span>
+          </a>
+          <a href="#quotations" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">request_quote</span>
+            <span data-design-text-token="label-lg">Quotations &amp; Orders</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">account_balance</span>
+            <span data-design-text-token="label-lg">Company &amp; Bank Settings</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="relative flex-1 max-w-md">
+          <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" readonly value placeholder="Search staff by name, email, or location..." aria-label="Search staff" class="w-full pl-9 pr-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface font-body text-body-md">
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Create Staff</span>
+          </button>
+          <span class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">AK</span>
+        </div>
+      </header>
+
+      <main class="p-gutter-lg flex flex-col gap-gutter-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Staff List</h1>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">6 active &amp; inactive field representatives configured.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- Scrim + Open Create Staff Slide-Over Drawer -->
+    <div class="fixed inset-0 z-30 bg-on-surface/40 flex justify-end">
+      <section role="dialog" aria-modal="true" aria-labelledby="create-staff-heading" class="w-full max-w-lg bg-surface-container-lowest min-h-screen border-l border-outline-variant shadow-xl flex flex-col justify-between">
+        <div class="flex flex-col flex-1 overflow-y-auto">
+          <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 id="create-staff-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Create Staff</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Provision field sales credentials and assign school territories</p>
+            </div>
+            <button type="button" aria-label="Close Create Staff drawer" class="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low inline-flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+            </button>
+          </header>
+
+          <form class="p-gutter-lg flex flex-col gap-gutter-md">
+            <!-- Name -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="staff-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Name</label>
+              <input id="staff-name" type="text" value="Meera Krishnan" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <!-- Phone & Email Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="staff-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Phone</label>
+                <input id="staff-phone" type="tel" value="+91 98450 77812" class="rounded border border-outline-variant bg-surface text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="staff-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</label>
+                <input id="staff-email" type="email" value="meera.k@netsfield.in" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+            </div>
+
+            <!-- Password & Role Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="staff-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+                <div class="relative">
+                  <input id="staff-password" type="password" value="NetsField@2026" class="w-full rounded border border-outline-variant bg-surface text-on-surface font-mono text-mono-sm pl-gutter-sm pr-9 py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  <button type="button" id="toggle-pwd-btn" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer">
+                    <span class="material-symbols-outlined text-title-sm" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="staff-role" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Role</label>
+                <select id="staff-role" class="rounded border border-outline-variant bg-surface text-on-surface font-body text-body-md px-gutter-sm py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option selected>Field Sales Executive</option>
+                  <option>Senior Field Executive</option>
+                  <option>Territory Lead</option>
+                  <option>Regional Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Multi-select Location Assignment -->
+            <fieldset class="flex flex-col gap-gutter-sm pt-gutter-xs">
+              <div class="flex items-center justify-between">
+                <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Location Assignment</legend>
+                <span id="selected-loc-count" data-design-text-token="label-sm" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">3 selected</span>
+              </div>
+
+              <!-- Selected Location Pills Preview -->
+              <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface">
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+                  <span>Bengaluru East</span>
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                </span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+                  <span>Indiranagar</span>
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                </span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+                  <span>Whitefield</span>
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                </span>
+              </div>
+
+              <!-- Multi-select Checkbox List -->
+              <div class="grid grid-cols-2 gap-gutter-xs">
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-primary bg-primary-container cursor-pointer">
+                  <input type="checkbox" checked class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container">Bengaluru East</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-primary bg-primary-container cursor-pointer">
+                  <input type="checkbox" checked class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container">Indiranagar</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-primary bg-primary-container cursor-pointer">
+                  <input type="checkbox" checked class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container">Whitefield</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface cursor-pointer">
+                  <input type="checkbox" class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Pune West</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface cursor-pointer">
+                  <input type="checkbox" class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">South Delhi</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface cursor-pointer">
+                  <input type="checkbox" class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Hyderabad Central</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface cursor-pointer">
+                  <input type="checkbox" class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Jaipur North</span>
+                </label>
+                <label class="flex items-center gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface cursor-pointer">
+                  <input type="checkbox" class="loc-checkbox rounded text-primary focus:ring-primary">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Chennai Central</span>
+                </label>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+
+        <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low cursor-pointer">
+            <span data-design-text-token="label-lg">Cancel</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 cursor-pointer">
+            <span data-design-text-token="label-lg">Create Staff Account</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const pwdInput = document.getElementById('staff-password');
+      const toggleBtn = document.getElementById('toggle-pwd-btn');
+      toggleBtn.addEventListener('click', function () {
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+      });
+    })();
+  </script>
+
+
+</body></html>

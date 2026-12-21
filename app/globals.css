@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1E3A8A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EFF0FF;
+  --color-on-primary-container: #00164E;
+
+  --color-emerald-accent: #059669;
+  --color-on-emerald: #FFFFFF;
+  --color-emerald-container: #BEFFDC;
+  --color-on-emerald-container: #003825;
+
+  --color-warning: #95491C;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFEDE6;
+  --color-on-warning-container: #341100;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+
+  --color-surface: #F8FAFC;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #EFF1F3;
+  --color-surface-container: #E0E3E5;
+  --color-on-surface: #191C1E;
+  --color-on-surface-variant: #444651;
+  --color-outline: #757682;
+  --color-outline-variant: #E0E3E5;
+
+  --font-display: var(--font-alata), "Alata", sans-serif;
+  --font-headline: var(--font-alata), "Alata", sans-serif;
+  --font-title: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  --font-body: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  --font-label: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  --font-mono: var(--font-source-code-pro), "Source Code Pro", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F8FAFC;
+    color: #191C1E;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Scrollbar refinement for high-density tables & mobile chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* A4 Quotation Print Rules */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #191C1E !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  .print-main-container {
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+}
