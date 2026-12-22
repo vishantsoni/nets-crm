@@ -52,6 +52,10 @@ const SCHEMA_STATEMENTS = [
     status VARCHAR(20) NOT NULL DEFAULT 'Open',
     closed_by_staff_id VARCHAR(64) NULL,
     closed_at VARCHAR(20) NULL,
+    principal_name VARCHAR(160) NULL,
+    principal_mobile VARCHAR(40) NULL,
+    hods JSON NULL,
+    student_counts JSON NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_institutions_location (location_id),
     INDEX idx_institutions_status (status)
@@ -81,6 +85,10 @@ const SCHEMA_STATEMENTS = [
     order_status VARCHAR(32) NOT NULL DEFAULT 'no_order',
     quotation_id VARCHAR(64) NULL,
     order_no VARCHAR(40) NULL,
+    principal_name VARCHAR(160) NULL,
+    principal_mobile VARCHAR(40) NULL,
+    hods JSON NULL,
+    student_counts JSON NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_visits_date (visit_date),
     INDEX idx_visits_next_date (next_visit_date),
@@ -134,7 +142,9 @@ const SCHEMA_STATEMENTS = [
     default_payment_terms VARCHAR(220) NOT NULL,
     default_terms_conditions TEXT NOT NULL,
     last_updated VARCHAR(40) NOT NULL,
-    last_updated_by VARCHAR(120) NOT NULL
+    last_updated_by VARCHAR(120) NOT NULL,
+    student_streams JSON NULL,
+    visit_field_rules JSON NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
   `CREATE TABLE IF NOT EXISTS app_counters (
@@ -305,8 +315,9 @@ async function seedIfEmpty(pool: Pool) {
       `INSERT IGNORE INTO company_settings
         (id, company_name, phone, gstin, address, logo_filename, logo_data_url,
          bank_name, bank_branch, bank_account_no, bank_ifsc, mandatory_payment_note,
-         default_dispatch_time, default_payment_terms, default_terms_conditions, last_updated, last_updated_by)
-       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         default_dispatch_time, default_payment_terms, default_terms_conditions, last_updated, last_updated_by,
+         student_streams, visit_field_rules)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         cs.companyName,
         cs.phone,
@@ -324,6 +335,8 @@ async function seedIfEmpty(pool: Pool) {
         cs.defaultTermsConditions,
         cs.lastUpdated,
         cs.lastUpdatedBy,
+        JSON.stringify(cs.studentStreams),
+        JSON.stringify(cs.visitFieldRules),
       ]
     );
   }
@@ -341,12 +354,39 @@ async function seedIfEmpty(pool: Pool) {
   }
 }
 
+async function ensureColumnsExist(pool: Pool) {
+  const migrations: Array<{ table: string; column: string; ddl: string }> = [
+    { table: 'institutions', column: 'principal_name', ddl: 'VARCHAR(160) NULL' },
+    { table: 'institutions', column: 'principal_mobile', ddl: 'VARCHAR(40) NULL' },
+    { table: 'institutions', column: 'hods', ddl: 'JSON NULL' },
+    { table: 'institutions', column: 'student_counts', ddl: 'JSON NULL' },
+    { table: 'visits', column: 'principal_name', ddl: 'VARCHAR(160) NULL' },
+    { table: 'visits', column: 'principal_mobile', ddl: 'VARCHAR(40) NULL' },
+    { table: 'visits', column: 'hods', ddl: 'JSON NULL' },
+    { table: 'visits', column: 'student_counts', ddl: 'JSON NULL' },
+    { table: 'company_settings', column: 'student_streams', ddl: 'JSON NULL' },
+    { table: 'company_settings', column: 'visit_field_rules', ddl: 'JSON NULL' },
+  ];
+
+  for (const m of migrations) {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT COUNT(*) AS cnt FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      [m.table, m.column]
+    );
+    if (Number(rows[0]?.cnt ?? 0) === 0) {
+      await pool.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.ddl}`);
+    }
+  }
+}
+
 export async function ensureMysqlSchema(): Promise<void> {
   if (globalThis.__netsMysqlInitialized) return;
   const pool = getMysqlPool();
   for (const stmt of SCHEMA_STATEMENTS) {
     await pool.execute(stmt);
   }
+  await ensureColumnsExist(pool);
   await seedIfEmpty(pool);
   globalThis.__netsMysqlInitialized = true;
 }

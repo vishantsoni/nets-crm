@@ -43,7 +43,7 @@
   body {
     background-color: #F8FAFC;
     color: #191C1E;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   button,

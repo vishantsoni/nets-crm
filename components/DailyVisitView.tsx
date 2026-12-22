@@ -6,12 +6,21 @@ import {
   BellRing,
   CheckCircle2,
   FileText,
+  GraduationCap,
   LocateFixed,
+  Plus,
   RefreshCw,
+  Trash2,
+  Users,
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { getOffsetDateISO } from '@/lib/format';
-import { OrderStatus } from '@/lib/types';
+import {
+  CORE_HOD_SUBJECTS,
+  HodEntry,
+  OrderStatus,
+  StudentStreamEntry,
+} from '@/lib/types';
 
 const PRODUCT_OPTIONS = [
   'Formula Book 10th',
@@ -26,6 +35,8 @@ export function DailyVisitView() {
     staff,
     locations,
     institutions,
+    visits,
+    companySettings,
     activeStaffId,
     activeInstitutionForVisit,
     setStaffView,
@@ -34,6 +45,20 @@ export function DailyVisitView() {
     createQuotationFromContext,
     showToast,
   } = useCrm();
+
+  const rules = companySettings.visitFieldRules ?? {
+    requirePrincipal: true,
+    requireCoreHods: true,
+    requireOtherHod: false,
+    requireStreams: false,
+  };
+  const configuredStreams = useMemo(
+    () =>
+      companySettings.studentStreams?.length
+        ? companySettings.studentStreams
+        : ['Science', 'Commerce'],
+    [companySettings.studentStreams]
+  );
 
   const activeStaff = useMemo(
     () => staff.find((s) => s.id === activeStaffId) ?? staff[0],
@@ -84,6 +109,222 @@ export function DailyVisitView() {
   const [nextVisitDate, setNextVisitDate] = useState<string>(getOffsetDateISO(1));
   const [orderStatus, setOrderStatus] = useState<OrderStatus>('quotation_needed');
 
+  const previousVisit = useMemo(
+    () => (institution ? visits.find((v) => v.institutionId === institution.id) : undefined),
+    [visits, institution]
+  );
+
+  // Principal / Chair Person details (pre-filled from latest saved institution/visit)
+  const [principalName, setPrincipalName] = useState(
+    institution?.principalName ||
+      previousVisit?.principalName ||
+      institution?.contactPerson ||
+      ''
+  );
+  const [principalMobile, setPrincipalMobile] = useState(
+    institution?.principalMobile ||
+      previousVisit?.principalMobile ||
+      institution?.phone ||
+      ''
+  );
+
+  // Core HODs: Physics, Chemistry, Math, Biology
+  const [coreHods, setCoreHods] = useState<HodEntry[]>(() => {
+    const savedHods = institution?.hods ?? previousVisit?.hods ?? [];
+    return CORE_HOD_SUBJECTS.map((subject) => {
+      const existing = savedHods.find(
+        (h) => h.subject.toLowerCase() === subject.toLowerCase()
+      );
+      return {
+        id: existing?.id ?? `hod-core-${subject.toLowerCase()}`,
+        subject,
+        name: existing?.name ?? '',
+        mobile: existing?.mobile ?? '',
+        isCore: true,
+      };
+    });
+  });
+
+  // Dynamic Other HODs
+  const [otherHods, setOtherHods] = useState<HodEntry[]>(() => {
+    const savedHods = institution?.hods ?? previousVisit?.hods ?? [];
+    return savedHods.filter(
+      (h) =>
+        !CORE_HOD_SUBJECTS.some(
+          (subj) => subj.toLowerCase() === h.subject.toLowerCase()
+        )
+    );
+  });
+
+  // Streamwise Student Counts (configured by Admin + custom added by staff)
+  const [streamCounts, setStreamCounts] = useState<Record<string, string>>(() => {
+    const saved = institution?.studentCounts ?? previousVisit?.studentCounts ?? [];
+    const map: Record<string, string> = {};
+    for (const s of configuredStreams) {
+      const match = saved.find((e) => e.stream.toLowerCase() === s.toLowerCase());
+      map[s] = match && match.count > 0 ? String(match.count) : '';
+    }
+    return map;
+  });
+
+  const [customStreams, setCustomStreams] = useState<
+    Array<{ id: string; stream: string; count: string }>
+  >(() => {
+    const saved = institution?.studentCounts ?? previousVisit?.studentCounts ?? [];
+    return saved
+      .filter(
+        (e) =>
+          !configuredStreams.some(
+            (cs) => cs.toLowerCase() === e.stream.toLowerCase()
+          )
+      )
+      .map((e, idx) => ({
+        id: `custom-stream-${idx}-${e.stream}`,
+        stream: e.stream,
+        count: e.count > 0 ? String(e.count) : '',
+      }));
+  });
+
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+
+  const totalStudents = useMemo(() => {
+    const baseTotal = configuredStreams.reduce((sum, s) => {
+      const n = parseInt(streamCounts[s] || '0', 10);
+      return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+    }, 0);
+    const customTotal = customStreams.reduce((sum, c) => {
+      const n = parseInt(c.count || '0', 10);
+      return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+    }, 0);
+    return baseTotal + customTotal;
+  }, [configuredStreams, streamCounts, customStreams]);
+
+  const updateCoreHod = (subject: string, field: 'name' | 'mobile', value: string) => {
+    setCoreHods((prev) =>
+      prev.map((h) => (h.subject === subject ? { ...h, [field]: value } : h))
+    );
+    setValidationErrors((prev) => {
+      const key = `hod-${subject.toLowerCase()}-${field}`;
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const addOtherHodRow = () => {
+    setOtherHods((prev) => [
+      ...prev,
+      {
+        id: `hod-other-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        subject: '',
+        name: '',
+        mobile: '',
+        isCore: false,
+      },
+    ]);
+  };
+
+  const updateOtherHod = (
+    id: string,
+    field: 'subject' | 'name' | 'mobile',
+    value: string
+  ) => {
+    setOtherHods((prev) =>
+      prev.map((h) => (h.id === id ? { ...h, [field]: value } : h))
+    );
+    setValidationErrors((prev) => {
+      if (!prev['other-hod']) return prev;
+      const next = { ...prev };
+      delete next['other-hod'];
+      return next;
+    });
+  };
+
+  const removeOtherHod = (id: string) => {
+    setOtherHods((prev) => prev.filter((h) => h.id !== id));
+  };
+
+  const addCustomStreamRow = () => {
+    setCustomStreams((prev) => [
+      ...prev,
+      {
+        id: `custom-stream-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        stream: '',
+        count: '',
+      },
+    ]);
+  };
+
+  const updateCustomStream = (
+    id: string,
+    field: 'stream' | 'count',
+    value: string
+  ) => {
+    setCustomStreams((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+    );
+    setValidationErrors((prev) => {
+      if (!prev['streams']) return prev;
+      const next = { ...prev };
+      delete next['streams'];
+      return next;
+    });
+  };
+
+  const removeCustomStream = (id: string) => {
+    setCustomStreams((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  const validateRequiredFields = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    if (rules.requirePrincipal) {
+      if (!principalName.trim()) {
+        errors['principal-name'] = 'Principal / Chair Person Name is required';
+      }
+      if (!principalMobile.trim()) {
+        errors['principal-mobile'] = 'Principal / Chair Person Mobile No is required';
+      }
+    }
+
+    if (rules.requireCoreHods) {
+      for (const h of coreHods) {
+        if (!h.name.trim()) {
+          errors[`hod-${h.subject.toLowerCase()}-name`] = `HOD ${h.subject} Name required`;
+        }
+        if (!h.mobile.trim()) {
+          errors[`hod-${h.subject.toLowerCase()}-mobile`] = `HOD ${h.subject} Mobile required`;
+        }
+      }
+    }
+
+    if (rules.requireOtherHod) {
+      const validOther = otherHods.some(
+        (h) => h.subject.trim() && h.name.trim() && h.mobile.trim()
+      );
+      if (!validOther) {
+        errors['other-hod'] = 'Add at least 1 Other HOD with Subject, Name & Mobile';
+      }
+    }
+
+    if (rules.requireStreams && totalStudents <= 0) {
+      errors['streams'] = 'Enter student count for at least one stream';
+    }
+
+    setValidationErrors(errors);
+    const firstKey = Object.keys(errors)[0];
+    if (firstKey) {
+      showToast(errors[firstKey], 'warning');
+      if (typeof document !== 'undefined') {
+        const el = document.getElementById(firstKey);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return false;
+    }
+    return true;
+  };
+
   const toggleProduct = (product: string) => {
     setSelectedProducts((prev) =>
       prev.includes(product) ? prev.filter((p) => p !== product) : [...prev, product]
@@ -126,6 +367,46 @@ export function DailyVisitView() {
 
   const persistVisitRecord = () => {
     if (!institution || !activeStaff) return null;
+
+    const compiledHods: HodEntry[] = [
+      ...coreHods.map((h) => ({
+        ...h,
+        name: h.name.trim(),
+        mobile: h.mobile.trim(),
+        isCore: true,
+      })),
+      ...otherHods
+        .filter((h) => h.subject.trim() || h.name.trim() || h.mobile.trim())
+        .map((h) => ({
+          ...h,
+          subject: h.subject.trim() || 'Other',
+          name: h.name.trim(),
+          mobile: h.mobile.trim(),
+          isCore: false,
+        })),
+    ];
+
+    const compiledStreams: StudentStreamEntry[] = [
+      ...configuredStreams.map((stream) => {
+        const parsed = parseInt(streamCounts[stream] || '0', 10);
+        return {
+          stream,
+          count: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
+          isCustom: false,
+        };
+      }),
+      ...customStreams
+        .filter((c) => c.stream.trim())
+        .map((c) => {
+          const parsed = parseInt(c.count || '0', 10);
+          return {
+            stream: c.stream.trim(),
+            count: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
+            isCustom: true,
+          };
+        }),
+    ];
+
     return saveVisit({
       institutionId: institution.id,
       staffId: activeStaff.id,
@@ -136,21 +417,26 @@ export function DailyVisitView() {
       isOutsideMeeting,
       meetingPlaceNote: isOutsideMeeting ? meetingPlaceNote.trim() : undefined,
       addressOverride: address.trim(),
-      contactPerson: contactPerson.trim() || institution.contactPerson,
-      contactMobile: contactMobile.trim() || institution.phone,
+      contactPerson: contactPerson.trim() || principalName.trim() || institution.contactPerson,
+      contactMobile: contactMobile.trim() || principalMobile.trim() || institution.phone,
       contactDesignation: contactDesignation.trim() || institution.designation,
       discussion:
         discussion.trim() ||
-        `Met ${contactPerson || institution.contactPerson} regarding 2027 academic session supply.`,
+        `Met ${contactPerson || principalName || institution.contactPerson} regarding 2027 academic session supply.`,
       focusProducts: selectedProducts,
       finalDiscussion:
         finalDiscussion.trim() || 'Follow up with formal quotation and dispatch schedule.',
       nextVisitDate,
       orderStatus,
+      principalName: principalName.trim(),
+      principalMobile: principalMobile.trim(),
+      hods: compiledHods,
+      studentCounts: compiledStreams,
     });
   };
 
   const handleSaveVisit = () => {
+    if (!validateRequiredFields()) return;
     persistVisitRecord();
     setStaffView('home');
   };
@@ -165,6 +451,7 @@ export function DailyVisitView() {
 
   const handleCreateQuotation = () => {
     if (!institution || !activeStaff) return;
+    if (!validateRequiredFields()) return;
     const saved = persistVisitRecord();
     createQuotationFromContext({
       institutionId: institution.id,
@@ -402,6 +689,310 @@ export function DailyVisitView() {
                 onChange={(e) => setContactDesignation(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
+            </div>
+          </section>
+
+          {/* Principal & HOD Details */}
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <h3 className="text-[14px] font-semibold text-on-surface">
+                  Principal &amp; HOD Details
+                </h3>
+              </div>
+              {rules.requireCoreHods && (
+                <span className="text-[11px] font-semibold text-error">
+                  * Required
+                </span>
+              )}
+            </div>
+
+            {/* Principal / Chair Person */}
+            <div className="rounded-lg bg-surface border border-outline-variant p-3 flex flex-col gap-2">
+              <span className="text-[12px] font-semibold text-on-surface">
+                Principal / Chair Person{' '}
+                {rules.requirePrincipal && <span className="text-error">*</span>}
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="flex flex-col gap-1">
+                  <input
+                    id="principal-name"
+                    type="text"
+                    value={principalName}
+                    onChange={(e) => {
+                      setPrincipalName(e.target.value);
+                      setValidationErrors((prev) => {
+                        if (!prev['principal-name']) return prev;
+                        const next = { ...prev };
+                        delete next['principal-name'];
+                        return next;
+                      });
+                    }}
+                    placeholder="Principal / Chair Person Name"
+                    className={`w-full px-3 py-2 rounded-lg border bg-surface-container-lowest text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+                      validationErrors['principal-name']
+                        ? 'border-error'
+                        : 'border-outline-variant'
+                    }`}
+                  />
+                  {validationErrors['principal-name'] && (
+                    <span className="text-[11px] text-error">
+                      {validationErrors['principal-name']}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <input
+                    id="principal-mobile"
+                    type="tel"
+                    value={principalMobile}
+                    onChange={(e) => {
+                      setPrincipalMobile(e.target.value);
+                      setValidationErrors((prev) => {
+                        if (!prev['principal-mobile']) return prev;
+                        const next = { ...prev };
+                        delete next['principal-mobile'];
+                        return next;
+                      });
+                    }}
+                    placeholder="Mobile No"
+                    className={`w-full px-3 py-2 rounded-lg border bg-surface-container-lowest text-[13px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+                      validationErrors['principal-mobile']
+                        ? 'border-error'
+                        : 'border-outline-variant'
+                    }`}
+                  />
+                  {validationErrors['principal-mobile'] && (
+                    <span className="text-[11px] text-error">
+                      {validationErrors['principal-mobile']}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Core HODs: Physics, Chemistry, Math, Biology */}
+            <div className="flex flex-col gap-2.5">
+              {coreHods.map((hod) => {
+                const nameErrKey = `hod-${hod.subject.toLowerCase()}-name`;
+                const mobErrKey = `hod-${hod.subject.toLowerCase()}-mobile`;
+                const hasNameErr = Boolean(validationErrors[nameErrKey]);
+                const hasMobErr = Boolean(validationErrors[mobErrKey]);
+                return (
+                  <div
+                    key={hod.id}
+                    className="rounded-lg border border-outline-variant p-3 flex flex-col gap-2 bg-surface-container-lowest"
+                  >
+                    <span className="text-[12px] font-semibold text-on-surface">
+                      HOD {hod.subject}{' '}
+                      {rules.requireCoreHods && <span className="text-error">*</span>}
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="flex flex-col gap-1">
+                        <input
+                          id={nameErrKey}
+                          type="text"
+                          value={hod.name}
+                          onChange={(e) => updateCoreHod(hod.subject, 'name', e.target.value)}
+                          placeholder={`HOD ${hod.subject} Name`}
+                          className={`w-full px-3 py-2 rounded-lg border bg-surface text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+                            hasNameErr ? 'border-error' : 'border-outline-variant'
+                          }`}
+                        />
+                        {hasNameErr && (
+                          <span className="text-[11px] text-error">
+                            {validationErrors[nameErrKey]}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <input
+                          id={mobErrKey}
+                          type="tel"
+                          value={hod.mobile}
+                          onChange={(e) => updateCoreHod(hod.subject, 'mobile', e.target.value)}
+                          placeholder="Mobile No"
+                          className={`w-full px-3 py-2 rounded-lg border bg-surface text-[13px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+                            hasMobErr ? 'border-error' : 'border-outline-variant'
+                          }`}
+                        />
+                        {hasMobErr && (
+                          <span className="text-[11px] text-error">
+                            {validationErrors[mobErrKey]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Dynamic Other HODs */}
+            <div id="other-hod" className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-on-surface">
+                  Other HODs{' '}
+                  {rules.requireOtherHod && <span className="text-error">*</span>}
+                </span>
+                <button
+                  type="button"
+                  onClick={addOtherHodRow}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary bg-primary-container/50 hover:bg-primary-container text-[12px] font-semibold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Other HOD</span>
+                </button>
+              </div>
+
+              {validationErrors['other-hod'] && (
+                <p className="text-[11px] text-error">{validationErrors['other-hod']}</p>
+              )}
+
+              {otherHods.map((hod) => (
+                <div
+                  key={hod.id}
+                  className="rounded-lg border border-outline-variant bg-surface p-2.5 flex flex-col gap-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={hod.subject}
+                      onChange={(e) => updateOtherHod(hod.id, 'subject', e.target.value)}
+                      placeholder="Department / Subject (e.g. English, CS)"
+                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeOtherHod(hod.id)}
+                      aria-label="Remove Other HOD"
+                      className="w-8 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={hod.name}
+                      onChange={(e) => updateOtherHod(hod.id, 'name', e.target.value)}
+                      placeholder="HOD Name"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                    <input
+                      type="tel"
+                      value={hod.mobile}
+                      onChange={(e) => updateOtherHod(hod.id, 'mobile', e.target.value)}
+                      placeholder="Mobile No"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-[13px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Student No - Streamwise */}
+          <section
+            id="streams"
+            className={`bg-surface-container-lowest border rounded-xl p-4 flex flex-col gap-3 ${
+              validationErrors['streams'] ? 'border-error' : 'border-outline-variant'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <h3 className="text-[14px] font-semibold text-on-surface">
+                  Student No — Streamwise{' '}
+                  {rules.requireStreams && <span className="text-error">*</span>}
+                </h3>
+              </div>
+              <span className="text-[12px] font-semibold text-primary tabular-nums">
+                Total: {totalStudents}
+              </span>
+            </div>
+
+            {validationErrors['streams'] && (
+              <p className="text-[11px] text-error">{validationErrors['streams']}</p>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {configuredStreams.map((stream) => (
+                <div key={stream} className="flex flex-col gap-1">
+                  <label
+                    htmlFor={`stream-${stream}`}
+                    className="text-[12px] font-semibold text-on-surface truncate"
+                  >
+                    Student - {stream}
+                  </label>
+                  <input
+                    id={`stream-${stream}`}
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={streamCounts[stream] ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setStreamCounts((prev) => ({ ...prev, [stream]: val }));
+                      setValidationErrors((prev) => {
+                        if (!prev['streams']) return prev;
+                        const next = { ...prev };
+                        delete next['streams'];
+                        return next;
+                      });
+                    }}
+                    placeholder="0"
+                    className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Dynamic Other Student Streams */}
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-on-surface-variant">
+                  Other Student Streams
+                </span>
+                <button
+                  type="button"
+                  onClick={addCustomStreamRow}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary text-primary bg-primary-container/50 hover:bg-primary-container text-[12px] font-semibold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Add Other Stream</span>
+                </button>
+              </div>
+
+              {customStreams.map((item) => (
+                <div key={item.id} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={item.stream}
+                    onChange={(e) => updateCustomStream(item.id, 'stream', e.target.value)}
+                    placeholder="Stream (e.g. Arts, PCMB)"
+                    className="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    inputMode="numeric"
+                    value={item.count}
+                    onChange={(e) => updateCustomStream(item.id, 'count', e.target.value)}
+                    placeholder="Qty"
+                    className="w-24 px-2.5 py-2 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeCustomStream(item.id)}
+                    aria-label="Remove custom stream"
+                    className="w-9 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
           </section>
 

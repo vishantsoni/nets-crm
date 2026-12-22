@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Building2,
+  Eye,
   MapPinPlus,
   Search,
   Upload,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { ImportExcelModal } from './ImportExcelModal';
+import { Institution } from '@/lib/types';
 
 export function LocationsInstitutionsView() {
   const {
@@ -46,6 +48,9 @@ export function LocationsInstitutionsView() {
   // Multi-staff assignment modal
   const [assignLocId, setAssignLocId] = useState<string | null>(null);
   const [assignSelectedStaff, setAssignSelectedStaff] = useState<string[]>([]);
+
+  // Institution Academic/HOD Details modal
+  const [detailInst, setDetailInst] = useState<Institution | null>(null);
 
   const staffMap = useMemo(() => new Map(staff.map((s) => [s.id, s])), [staff]);
   const selectedLoc = locations.find((l) => l.id === selectedLocId) ?? locations[0];
@@ -325,6 +330,14 @@ export function LocationsInstitutionsView() {
                         </p>
                       )}
                       <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setDetailInst(inst)}
+                          className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-primary text-[12px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Details</span>
+                        </button>
                         {inst.status === 'Open' && (
                           <button
                             type="button"
@@ -414,6 +427,15 @@ export function LocationsInstitutionsView() {
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setDetailInst(inst)}
+                                title="View Principal, HOD & Student Details"
+                                className="px-2.5 py-1 rounded-md border border-outline-variant bg-surface-container-lowest text-primary text-[12px] font-semibold hover:bg-primary-container inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Details</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => toggleInstitutionStatus(inst.id)}
@@ -706,6 +728,137 @@ export function LocationsInstitutionsView() {
                 className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
                 Save Assignment
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
+
+      {/* Institution Collected Details Modal */}
+      {detailInst && (
+        <div className="fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-lg bg-surface-container-lowest rounded-xl border border-outline-variant shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
+          >
+            <header className="px-6 py-4 border-b border-outline-variant flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="font-headline text-[20px] text-on-surface truncate">
+                  {detailInst.name}
+                </h2>
+                <p className="text-[12px] text-on-surface-variant truncate">
+                  {detailInst.address}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailInst(null)}
+                aria-label="Close details modal"
+                className="w-8 h-8 rounded-lg border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </header>
+
+            <div className="p-6 overflow-y-auto flex flex-col gap-5 text-[13px]">
+              {/* Principal / Chair Person */}
+              <div className="rounded-lg border border-outline-variant bg-surface p-3.5 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-on-surface-variant">
+                  Principal / Chair Person
+                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[14px] font-semibold text-on-surface">
+                    {detailInst.principalName || detailInst.contactPerson || '—'}
+                  </span>
+                  <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                    {detailInst.principalMobile || detailInst.phone || '—'}
+                  </span>
+                </div>
+              </div>
+
+              {/* HOD Contacts */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[12px] font-semibold text-on-surface">
+                  HOD Details
+                </span>
+                {detailInst.hods && detailInst.hods.some((h) => h.name || h.mobile) ? (
+                  <div className="divide-y divide-outline-variant border border-outline-variant rounded-lg overflow-hidden">
+                    {detailInst.hods
+                      .filter((h) => h.name || h.mobile)
+                      .map((hod) => (
+                        <div
+                          key={hod.id}
+                          className="px-3.5 py-2.5 bg-surface-container-lowest flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-on-surface truncate">
+                              HOD {hod.subject}
+                            </p>
+                            <p className="text-[12px] text-on-surface-variant truncate">
+                              {hod.name || '—'}
+                            </p>
+                          </div>
+                          <span className="font-mono text-[12px] text-on-surface tabular-nums shrink-0">
+                            {hod.mobile || '—'}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="text-[12px] text-on-surface-variant italic">
+                    No HOD details captured yet. Staff will collect these on the next visit.
+                  </p>
+                )}
+              </div>
+
+              {/* Student Counts Streamwise */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-on-surface">
+                    Student No — Streamwise
+                  </span>
+                  {detailInst.studentCounts && detailInst.studentCounts.length > 0 && (
+                    <span className="text-[12px] font-semibold text-primary tabular-nums">
+                      Total:{' '}
+                      {detailInst.studentCounts.reduce(
+                        (sum, s) => sum + (s.count || 0),
+                        0
+                      )}
+                    </span>
+                  )}
+                </div>
+                {detailInst.studentCounts && detailInst.studentCounts.length > 0 ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {detailInst.studentCounts.map((s) => (
+                      <div
+                        key={s.stream}
+                        className="px-3 py-2 rounded-lg border border-outline-variant bg-surface flex items-center justify-between gap-2"
+                      >
+                        <span className="text-on-surface-variant truncate">
+                          {s.stream}
+                        </span>
+                        <span className="font-semibold text-on-surface tabular-nums">
+                          {s.count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[12px] text-on-surface-variant italic">
+                    No student strength data recorded yet.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <footer className="px-6 py-3 border-t border-outline-variant bg-surface flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDetailInst(null)}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+              >
+                Close
               </button>
             </footer>
           </section>

@@ -69,13 +69,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex bg-surface">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`no-print hidden lg:flex ${
+        className={`no-print hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 ${
           collapsed ? 'w-20' : 'w-60'
-        } shrink-0 min-h-screen bg-surface-container-lowest border-r border-outline-variant flex-col justify-between transition-[width] duration-150 ease-out sticky top-0 h-screen`}
+        } h-screen bg-surface-container-lowest border-r border-outline-variant flex-col justify-between transition-[width] duration-150 ease-out`}
       >
-        <div className="flex flex-col min-h-0">
+        <div className="flex flex-col min-h-0 flex-1">
           {/* Brand Header */}
-          <div className="h-16 px-4 border-b border-outline-variant flex items-center justify-between gap-2">
+          <div className="h-16 shrink-0 px-4 border-b border-outline-variant flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => handleNav('dashboard')}
@@ -136,7 +136,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Sidebar Footer: Switch to Staff Mobile + Team Count + Logout */}
-        <div className="p-3 border-t border-outline-variant flex flex-col gap-2">
+        <div className="p-3 shrink-0 border-t border-outline-variant flex flex-col gap-2">
           <button
             type="button"
             onClick={openStaffMobile}
@@ -250,7 +250,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div
+        className={`flex-1 min-w-0 flex flex-col transition-[padding] duration-150 ease-out print:pl-0 ${
+          collapsed ? 'lg:pl-20' : 'lg:pl-60'
+        }`}
+      >
         {/* Mobile-only compact sticky menu bar */}
         <div className="no-print lg:hidden sticky top-0 z-30 h-14 px-4 bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between gap-2">
           <button

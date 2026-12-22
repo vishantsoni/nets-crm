@@ -3,17 +3,21 @@
 import React, { useState } from 'react';
 import {
   Building2,
+  ClipboardCheck,
   FileText,
   Info,
   Landmark,
   Lock,
+  Plus,
   RotateCcw,
   Save,
   Settings,
   SlidersHorizontal,
   Upload,
+  X,
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
+import { VisitFieldRules } from '@/lib/types';
 
 export function CompanySettingsView() {
   const { companySettings } = useCrm();
@@ -30,6 +34,8 @@ export function CompanySettingsView() {
     companySettings.defaultDispatchTime,
     companySettings.defaultPaymentTerms,
     companySettings.defaultTermsConditions,
+    (companySettings.studentStreams ?? []).join(','),
+    JSON.stringify(companySettings.visitFieldRules ?? {}),
     companySettings.lastUpdated,
   ].join('|');
 
@@ -58,6 +64,43 @@ function CompanySettingsForm() {
   const [defaultTermsConditions, setDefaultTermsConditions] = useState(
     companySettings.defaultTermsConditions
   );
+  const [studentStreams, setStudentStreams] = useState<string[]>(
+    companySettings.studentStreams?.length
+      ? companySettings.studentStreams
+      : ['Science', 'Commerce']
+  );
+  const [newStreamName, setNewStreamName] = useState('');
+  const [visitFieldRules, setVisitFieldRules] = useState<VisitFieldRules>(
+    companySettings.visitFieldRules ?? {
+      requirePrincipal: true,
+      requireCoreHods: true,
+      requireOtherHod: false,
+      requireStreams: false,
+    }
+  );
+
+  const handleAddStream = () => {
+    const trimmed = newStreamName.trim();
+    if (!trimmed) return;
+    if (studentStreams.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      showToast(`Stream "${trimmed}" already exists.`, 'info');
+      return;
+    }
+    setStudentStreams((prev) => [...prev, trimmed]);
+    setNewStreamName('');
+  };
+
+  const handleRemoveStream = (stream: string) => {
+    if (studentStreams.length <= 1) {
+      showToast('At least one student stream is required.', 'warning');
+      return;
+    }
+    setStudentStreams((prev) => prev.filter((s) => s !== stream));
+  };
+
+  const toggleRule = (key: keyof VisitFieldRules) => {
+    setVisitFieldRules((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -90,6 +133,8 @@ function CompanySettingsForm() {
       defaultDispatchTime: defaultDispatchTime.trim(),
       defaultPaymentTerms: defaultPaymentTerms.trim(),
       defaultTermsConditions: defaultTermsConditions.trim(),
+      studentStreams,
+      visitFieldRules,
     });
   };
 
@@ -439,6 +484,156 @@ function CompanySettingsForm() {
                 onChange={(e) => setDefaultTermsConditions(e.target.value)}
                 className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-[14px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
+            </div>
+          </section>
+
+          {/* Visit Form Fields & Student Streams */}
+          <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col gap-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-outline-variant">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-[16px] font-semibold text-on-surface">
+                    Visit Form Fields &amp; Student Streams
+                  </h2>
+                  <p className="text-[12px] text-on-surface-variant">
+                    Control which Principal, HOD &amp; Student fields are mandatory on staff visits, and manage streamwise options
+                  </p>
+                </div>
+              </div>
+              <span className="text-[12px] font-semibold text-primary shrink-0">
+                Applies to Staff App
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Mandatory Field Toggles */}
+              <div className="flex flex-col gap-3">
+                <h3 className="text-[14px] font-semibold text-on-surface">
+                  Mandatory Field Rules
+                </h3>
+                <div className="flex flex-col divide-y divide-outline-variant border border-outline-variant rounded-xl overflow-hidden">
+                  {(
+                    [
+                      {
+                        key: 'requirePrincipal',
+                        title: 'Principal / Chair Person',
+                        desc: 'Name and Mobile No required before saving a visit',
+                      },
+                      {
+                        key: 'requireCoreHods',
+                        title: 'Core HODs (Phy, Chem, Math, Biology)',
+                        desc: 'All 4 subject HOD Name & Mobile No required',
+                      },
+                      {
+                        key: 'requireOtherHod',
+                        title: 'Other HOD (at least 1)',
+                        desc: 'Require staff to add at least one extra HOD entry',
+                      },
+                      {
+                        key: 'requireStreams',
+                        title: 'Student No — Streamwise',
+                        desc: 'Require total streamwise student strength > 0',
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const enabled = visitFieldRules[item.key];
+                    return (
+                      <div
+                        key={item.key}
+                        className="px-4 py-3 bg-surface-container-lowest flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-on-surface">
+                            {item.title}
+                          </p>
+                          <p className="text-[12px] text-on-surface-variant">
+                            {item.desc}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={enabled}
+                          aria-label={`Toggle mandatory ${item.title}`}
+                          onClick={() => toggleRule(item.key)}
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors p-0.5 ${
+                            enabled ? 'bg-primary' : 'bg-outline'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-5 w-5 rounded-full bg-surface-container-lowest transition-transform ${
+                              enabled ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Student Streams Manager */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[14px] font-semibold text-on-surface">
+                    Student Streams
+                  </h3>
+                  <span className="text-[12px] font-semibold text-primary tabular-nums">
+                    {studentStreams.length} configured
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={newStreamName}
+                    onChange={(e) => setNewStreamName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddStream();
+                      }
+                    }}
+                    placeholder="Add stream (e.g. Arts, Humanities, PCMB)"
+                    aria-label="New student stream name"
+                    className="flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-[14px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddStream}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    <span>Add</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-xl bg-surface border border-outline-variant flex flex-wrap gap-2">
+                  {studentStreams.map((stream) => (
+                    <span
+                      key={stream}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-[13px] font-semibold text-on-surface"
+                    >
+                      <span>Student - {stream}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStream(stream)}
+                        aria-label={`Remove ${stream} stream`}
+                        className="text-on-surface-variant hover:text-error cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+
+                <p className="text-[12px] text-on-surface-variant">
+                  Staff will see these streams on every Daily Visit form and can also add extra streams per school during a visit. Click &ldquo;Save Settings&rdquo; above to apply changes.
+                </p>
+              </div>
             </div>
           </section>
         </form>

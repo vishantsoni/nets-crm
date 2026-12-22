@@ -251,7 +251,22 @@ export function CrmProvider({
           };
           if (!cancelled && json.connected && json.data) {
             mysqlEnabledRef.current = true;
-            setData(json.data);
+            const incomingSettings = json.data.companySettings;
+            setData({
+              ...json.data,
+              companySettings: {
+                ...DEFAULT_COMPANY_SETTINGS,
+                ...incomingSettings,
+                studentStreams:
+                  incomingSettings?.studentStreams?.length
+                    ? incomingSettings.studentStreams
+                    : DEFAULT_COMPANY_SETTINGS.studentStreams,
+                visitFieldRules: {
+                  ...DEFAULT_COMPANY_SETTINGS.visitFieldRules,
+                  ...(incomingSettings?.visitFieldRules ?? {}),
+                },
+              },
+            });
             setHydrated(true);
             return;
           }
@@ -272,7 +287,18 @@ export function CrmProvider({
               institutions: parsed.institutions,
               visits: parsed.visits ?? INITIAL_VISITS,
               quotations: parsed.quotations ?? INITIAL_QUOTATIONS,
-              companySettings: parsed.companySettings ?? DEFAULT_COMPANY_SETTINGS,
+              companySettings: {
+                ...DEFAULT_COMPANY_SETTINGS,
+                ...(parsed.companySettings ?? {}),
+                studentStreams:
+                  parsed.companySettings?.studentStreams?.length
+                    ? parsed.companySettings.studentStreams
+                    : DEFAULT_COMPANY_SETTINGS.studentStreams,
+                visitFieldRules: {
+                  ...DEFAULT_COMPANY_SETTINGS.visitFieldRules,
+                  ...(parsed.companySettings?.visitFieldRules ?? {}),
+                },
+              },
               nextQuoteNum: parsed.nextQuoteNum ?? 1006,
               nextOrderNum: parsed.nextOrderNum ?? 8843,
               nextVisitNum: parsed.nextVisitNum ?? 2050,
@@ -590,6 +616,17 @@ export function CrmProvider({
         ...prev,
         nextVisitNum,
         visits: [newVisit, ...prev.visits],
+        institutions: prev.institutions.map((inst) =>
+          inst.id === input.institutionId
+            ? {
+                ...inst,
+                principalName: input.principalName ?? inst.principalName,
+                principalMobile: input.principalMobile ?? inst.principalMobile,
+                hods: input.hods ?? inst.hods,
+                studentCounts: input.studentCounts ?? inst.studentCounts,
+              }
+            : inst
+        ),
       }));
       void syncApi('/api/crm/visits', 'POST', { ...newVisit, nextVisitNum });
       showToast(`Visit #${visitCode} saved with GPS coordinates`);

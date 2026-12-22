@@ -31,6 +31,29 @@ export interface LocationZone {
   zoneCode: string;
 }
 
+export interface HodEntry {
+  id: string;
+  subject: string;
+  name: string;
+  mobile: string;
+  isCore?: boolean;
+}
+
+export interface StudentStreamEntry {
+  stream: string;
+  count: number;
+  isCustom?: boolean;
+}
+
+export interface VisitFieldRules {
+  requirePrincipal: boolean;
+  requireCoreHods: boolean;
+  requireOtherHod: boolean;
+  requireStreams: boolean;
+}
+
+export const CORE_HOD_SUBJECTS = ['Physics', 'Chemistry', 'Math', 'Biology'] as const;
+
 export interface Institution {
   id: string;
   name: string;
@@ -45,6 +68,10 @@ export interface Institution {
   status: LeadStatus;
   closedByStaffId?: string;
   closedAt?: string;
+  principalName?: string;
+  principalMobile?: string;
+  hods?: HodEntry[];
+  studentCounts?: StudentStreamEntry[];
 }
 
 export interface VisitRecord {
@@ -71,6 +98,10 @@ export interface VisitRecord {
   orderStatus: OrderStatus;
   quotationId?: string;
   orderNo?: string;
+  principalName?: string;
+  principalMobile?: string;
+  hods?: HodEntry[];
+  studentCounts?: StudentStreamEntry[];
 }
 
 export interface QuotationLineItem {
@@ -133,6 +164,8 @@ export interface CompanySettings {
   defaultTermsConditions: string;
   lastUpdated: string;
   lastUpdatedBy: string;
+  studentStreams: string[];
+  visitFieldRules: VisitFieldRules;
 }
 
 export type AdminView =

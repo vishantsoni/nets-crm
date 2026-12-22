@@ -767,6 +767,84 @@ export function AdminDashboardView() {
                     </div>
                   </div>
 
+                  {(selectedVisit.principalName || selectedVisit.principalMobile) && (
+                    <div className="pt-2 border-t border-outline-variant flex flex-col gap-1">
+                      <span className="text-[12px] font-semibold text-on-surface-variant">
+                        Principal / Chair Person
+                      </span>
+                      <div className="flex items-center justify-between gap-2 text-[13px]">
+                        <span className="font-semibold text-on-surface">
+                          {selectedVisit.principalName || '—'}
+                        </span>
+                        <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                          {selectedVisit.principalMobile || '—'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisit.hods && selectedVisit.hods.some((h) => h.name || h.mobile) && (
+                    <div className="pt-2 border-t border-outline-variant flex flex-col gap-2">
+                      <span className="text-[12px] font-semibold text-on-surface-variant">
+                        HOD Contacts
+                      </span>
+                      <div className="flex flex-col divide-y divide-outline-variant border border-outline-variant rounded-lg overflow-hidden">
+                        {selectedVisit.hods
+                          .filter((h) => h.name || h.mobile)
+                          .map((hod) => (
+                            <div
+                              key={hod.id}
+                              className="px-3 py-2 bg-surface flex items-center justify-between gap-2 text-[12px]"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-semibold text-on-surface truncate">
+                                  {hod.subject}
+                                </p>
+                                <p className="text-on-surface-variant truncate">
+                                  {hod.name || '—'}
+                                </p>
+                              </div>
+                              <span className="font-mono text-on-surface tabular-nums shrink-0">
+                                {hod.mobile || '—'}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisit.studentCounts && selectedVisit.studentCounts.length > 0 && (
+                    <div className="pt-2 border-t border-outline-variant flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] font-semibold text-on-surface-variant">
+                          Student No — Streamwise
+                        </span>
+                        <span className="text-[12px] font-semibold text-primary tabular-nums">
+                          Total:{' '}
+                          {selectedVisit.studentCounts.reduce(
+                            (sum, s) => sum + (s.count || 0),
+                            0
+                          )}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {selectedVisit.studentCounts.map((s) => (
+                          <div
+                            key={s.stream}
+                            className="px-3 py-2 rounded-lg border border-outline-variant bg-surface flex items-center justify-between gap-2 text-[12px]"
+                          >
+                            <span className="text-on-surface-variant truncate">
+                              {s.stream}
+                            </span>
+                            <span className="font-semibold text-on-surface tabular-nums">
+                              {s.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="pt-2 border-t border-outline-variant flex flex-col gap-3">
                     <div>
                       <span className="text-[12px] font-semibold text-on-surface-variant">

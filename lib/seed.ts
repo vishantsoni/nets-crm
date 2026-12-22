@@ -25,6 +25,13 @@ export const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
     'Quotation is valid until the date mentioned above. Prices are subject to the stated GST and specifications.',
   lastUpdated: '20 Dec 2026',
   lastUpdatedBy: 'Arvind Kumar',
+  studentStreams: ['Science', 'Commerce'],
+  visitFieldRules: {
+    requirePrincipal: true,
+    requireCoreHods: true,
+    requireOtherHod: false,
+    requireStreams: false,
+  },
 };
 
 export const INITIAL_LOCATIONS: LocationZone[] = [

@@ -1,11 +1,28 @@
+import type { RowDataPacket } from 'mysql2/promise';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getMysqlPool, isMysqlConfigured } from '@/lib/mysql';
+import { getMysqlPool, isMysqlConfigured, parseJsonObject } from '@/lib/mysql';
 import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { bumpCounter } from '@/lib/mysql-repo';
 import { requireAuth } from '@/lib/auth';
+import { CORE_HOD_SUBJECTS, VisitFieldRules } from '@/lib/types';
+import { DEFAULT_COMPANY_SETTINGS } from '@/lib/seed';
 
 export const dynamic = 'force-dynamic';
+
+const hodSchema = z.object({
+  id: z.string().min(1).max(64),
+  subject: z.string().trim().max(80),
+  name: z.string().trim().max(160),
+  mobile: z.string().trim().max(40),
+  isCore: z.boolean().optional(),
+});
+
+const streamCountSchema = z.object({
+  stream: z.string().trim().min(1).max(60),
+  count: z.number().finite().int().min(0).max(1_000_000),
+  isCustom: z.boolean().optional(),
+});
 
 const visitSchema = z.object({
   id: z.string().min(1).max(64),
@@ -31,6 +48,10 @@ const visitSchema = z.object({
   orderStatus: z.enum(['no_order', 'quotation_needed', 'order_confirmed']),
   quotationId: z.string().max(64).optional(),
   orderNo: z.string().max(40).optional(),
+  principalName: z.string().trim().max(160).optional(),
+  principalMobile: z.string().trim().max(40).optional(),
+  hods: z.array(hodSchema).max(30).optional(),
+  studentCounts: z.array(streamCountSchema).max(40).optional(),
   nextVisitNum: z.number().int().min(1).optional(),
 });
 
@@ -60,19 +81,85 @@ export async function POST(req: Request) {
     const v = parsed.data;
     const effectiveStaffId = auth.session.role === 'staff' ? auth.session.sub : v.staffId;
 
+    const [settingsRows] = await pool.execute<RowDataPacket[]>(
+      'SELECT visit_field_rules FROM company_settings WHERE id = 1 LIMIT 1'
+    );
+    const rules: VisitFieldRules = {
+      ...DEFAULT_COMPANY_SETTINGS.visitFieldRules,
+      ...parseJsonObject<Partial<VisitFieldRules>>(
+        settingsRows[0]?.visit_field_rules,
+        DEFAULT_COMPANY_SETTINGS.visitFieldRules
+      ),
+    };
+
+    const hods = v.hods ?? [];
+    const studentCounts = v.studentCounts ?? [];
+
+    if (rules.requirePrincipal) {
+      if (!v.principalName?.trim() || !v.principalMobile?.trim()) {
+        return NextResponse.json(
+          { error: 'Principal / Chair Person Name and Mobile No are required.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (rules.requireCoreHods) {
+      for (const subject of CORE_HOD_SUBJECTS) {
+        const entry = hods.find((h) => h.subject.toLowerCase() === subject.toLowerCase());
+        if (!entry || !entry.name.trim() || !entry.mobile.trim()) {
+          return NextResponse.json(
+            { error: `HOD ${subject} Name and Mobile No are required.` },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
+    if (rules.requireOtherHod) {
+      const hasOther = hods.some(
+        (h) =>
+          !CORE_HOD_SUBJECTS.some((s) => s.toLowerCase() === h.subject.toLowerCase()) &&
+          h.subject.trim().length > 0 &&
+          h.name.trim().length > 0 &&
+          h.mobile.trim().length > 0
+      );
+      if (!hasOther) {
+        return NextResponse.json(
+          { error: 'At least one Other HOD entry (Subject, Name & Mobile) is required.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (rules.requireStreams) {
+      const totalStudents = studentCounts.reduce((sum, s) => sum + (s.count || 0), 0);
+      if (totalStudents <= 0) {
+        return NextResponse.json(
+          { error: 'Student count (streamwise) is required.' },
+          { status: 400 }
+        );
+      }
+    }
+
     await pool.execute(
       `INSERT INTO visits
         (id, visit_code, institution_id, staff_id, location_id, visit_date, time_label,
          punch_lat, punch_lng, gps_verified, is_outside_meeting, meeting_place_note, address_override,
          contact_person, contact_mobile, contact_designation, discussion, focus_products, final_discussion,
-         next_visit_date, order_status, quotation_id, order_no)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         next_visit_date, order_status, quotation_id, order_no,
+         principal_name, principal_mobile, hods, student_counts)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
          discussion = VALUES(discussion),
          final_discussion = VALUES(final_discussion),
          order_status = VALUES(order_status),
          quotation_id = VALUES(quotation_id),
-         order_no = VALUES(order_no)`,
+         order_no = VALUES(order_no),
+         principal_name = VALUES(principal_name),
+         principal_mobile = VALUES(principal_mobile),
+         hods = VALUES(hods),
+         student_counts = VALUES(student_counts)`,
       [
         v.id,
         v.visitCode,
@@ -97,6 +184,27 @@ export async function POST(req: Request) {
         v.orderStatus,
         v.quotationId ?? null,
         v.orderNo ?? null,
+        v.principalName?.trim() || null,
+        v.principalMobile?.trim() || null,
+        JSON.stringify(hods),
+        JSON.stringify(studentCounts),
+      ]
+    );
+
+    // Keep latest collected profile synced on the parent institution
+    await pool.execute(
+      `UPDATE institutions
+       SET principal_name = COALESCE(?, principal_name),
+           principal_mobile = COALESCE(?, principal_mobile),
+           hods = ?,
+           student_counts = ?
+       WHERE id = ?`,
+      [
+        v.principalName?.trim() || null,
+        v.principalMobile?.trim() || null,
+        JSON.stringify(hods),
+        JSON.stringify(studentCounts),
+        v.institutionId,
       ]
     );
 

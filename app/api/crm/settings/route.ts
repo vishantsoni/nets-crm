@@ -38,6 +38,19 @@ const settingsSchema = z.object({
   defaultTermsConditions: z.string().max(5000),
   lastUpdated: z.string().max(40),
   lastUpdatedBy: z.string().max(120),
+  studentStreams: z
+    .array(z.string().trim().min(1).max(60))
+    .min(1)
+    .max(30)
+    .optional(),
+  visitFieldRules: z
+    .object({
+      requirePrincipal: z.boolean(),
+      requireCoreHods: z.boolean(),
+      requireOtherHod: z.boolean(),
+      requireStreams: z.boolean(),
+    })
+    .optional(),
 });
 
 export async function PUT(req: Request) {
@@ -66,12 +79,19 @@ export async function PUT(req: Request) {
     const s = parsed.data;
     const lockedNote = DEFAULT_COMPANY_SETTINGS.mandatoryPaymentNote;
 
+    const streams =
+      s.studentStreams && s.studentStreams.length > 0
+        ? Array.from(new Set(s.studentStreams.map((x) => x.trim()).filter(Boolean)))
+        : DEFAULT_COMPANY_SETTINGS.studentStreams;
+    const rules = s.visitFieldRules ?? DEFAULT_COMPANY_SETTINGS.visitFieldRules;
+
     await pool.execute(
       `INSERT INTO company_settings
         (id, company_name, phone, gstin, address, logo_filename, logo_data_url,
          bank_name, bank_branch, bank_account_no, bank_ifsc, mandatory_payment_note,
-         default_dispatch_time, default_payment_terms, default_terms_conditions, last_updated, last_updated_by)
-       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         default_dispatch_time, default_payment_terms, default_terms_conditions, last_updated, last_updated_by,
+         student_streams, visit_field_rules)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
          company_name = VALUES(company_name),
          phone = VALUES(phone),
@@ -88,7 +108,9 @@ export async function PUT(req: Request) {
          default_payment_terms = VALUES(default_payment_terms),
          default_terms_conditions = VALUES(default_terms_conditions),
          last_updated = VALUES(last_updated),
-         last_updated_by = VALUES(last_updated_by)`,
+         last_updated_by = VALUES(last_updated_by),
+         student_streams = VALUES(student_streams),
+         visit_field_rules = VALUES(visit_field_rules)`,
       [
         s.companyName,
         s.phone,
@@ -106,6 +128,8 @@ export async function PUT(req: Request) {
         s.defaultTermsConditions,
         s.lastUpdated,
         s.lastUpdatedBy,
+        JSON.stringify(streams),
+        JSON.stringify(rules),
       ]
     );
 
