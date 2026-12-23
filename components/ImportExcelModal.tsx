@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { readSheet } from 'read-excel-file/browser';
 import { CloudUpload, Download, X } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { downloadCSV } from '@/lib/format';
@@ -61,6 +61,66 @@ function extractValue(row: Record<string, unknown>, candidates: string[]): strin
   return '';
 }
 
+function parseCsvText(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      field = '';
+      if (row.some((c) => c.trim().length > 0)) rows.push(row);
+      row = [];
+    } else {
+      field += ch;
+    }
+  }
+  row.push(field);
+  if (row.some((c) => c.trim().length > 0)) rows.push(row);
+  return rows;
+}
+
+function rowsToObjects(rows: Array<Array<unknown>>): Array<Record<string, unknown>> {
+  if (rows.length < 2) return [];
+  const headers = rows[0].map((h, idx) => {
+    const label = h === null || h === undefined ? '' : String(h).trim();
+    return label || `Column_${idx + 1}`;
+  });
+  const out: Array<Record<string, unknown>> = [];
+  for (let r = 1; r < rows.length; r++) {
+    const current = rows[r];
+    if (!current || current.every((c) => c === null || c === undefined || String(c).trim() === '')) {
+      continue;
+    }
+    const obj: Record<string, unknown> = {};
+    headers.forEach((h, idx) => {
+      obj[h] = current[idx] ?? '';
+    });
+    out.push(obj);
+  }
+  return out;
+}
+
 export function ImportExcelModal({
   open,
   locationId,
@@ -84,11 +144,15 @@ export function ImportExcelModal({
 
   const parseFile = async (file: File) => {
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array' });
-      const sheetName = wb.SheetNames[0];
-      const sheet = wb.Sheets[sheetName];
-      const json = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
+      const lower = file.name.toLowerCase();
+      let matrix: Array<Array<unknown>>;
+      if (lower.endsWith('.csv')) {
+        const text = await file.text();
+        matrix = parseCsvText(text.replace(/^\uFEFF/, ''));
+      } else {
+        matrix = await readSheet(file);
+      }
+      const json = rowsToObjects(matrix);
       if (!json.length) {
         showToast('The uploaded file contains no data rows.', 'warning');
         return;
