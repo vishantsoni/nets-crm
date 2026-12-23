@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { useAuth } from './AuthContext';
+import { PWAInstallButton } from './PWAInstallButton';
 import {
   formatDisplayDate,
   formatINR,
@@ -839,6 +840,9 @@ export function StaffMobileHomeView() {
                   </button>
                 </>
               )}
+
+              {/* Install App (PWA) */}
+              <PWAInstallButton variant="full" />
 
               {/* Sign Out */}
               <button

@@ -15,6 +15,7 @@ import {
   UserCog,
 } from 'lucide-react';
 import { AuthRole, useAuth } from './AuthContext';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export function AuthScreen() {
   const { authStatus, loadingStatus, login, setupAdmin } = useAuth();
@@ -356,6 +357,8 @@ export function AuthScreen() {
               )}
             </form>
           )}
+
+          <PWAInstallButton variant="full" />
         </motion.section>
       </main>
     </div>

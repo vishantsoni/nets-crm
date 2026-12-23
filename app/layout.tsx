@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Alata, Instrument_Sans, Source_Code_Pro } from 'next/font/google';
 import './globals.css';
 
@@ -23,10 +23,28 @@ const sourceCodePro = Source_Code_Pro({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#1E3A8A',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: 'NETS Field CRM — Sales & Institution Management',
   description:
     'Field sales and institutional visit CRM with GPS punch-in, multi-staff territory management, GST quotation builder, and A4 PDF preview.',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'NETS CRM',
+  },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   openGraph: {
     title: 'NETS Field CRM — Sales & Institution Management',
     description:

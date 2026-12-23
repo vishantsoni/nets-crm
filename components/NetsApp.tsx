@@ -16,6 +16,8 @@ import { CompanySettingsView } from './CompanySettingsView';
 import { StaffMobileHomeView } from './StaffMobileHomeView';
 import { DailyVisitView } from './DailyVisitView';
 import { ToastNotification } from './ToastNotification';
+import { OfflineIndicator } from './OfflineIndicator';
+import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
 
 function ActiveWorkspace() {
   const { user } = useAuth();
@@ -66,7 +68,9 @@ function AuthGate() {
 export function NetsApp() {
   return (
     <AuthProvider>
+      <ServiceWorkerRegistrar />
       <AuthGate />
+      <OfflineIndicator />
     </AuthProvider>
   );
 }

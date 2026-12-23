@@ -19,6 +19,7 @@ import {
 import { useCrm } from './CrmContext';
 import { useAuth } from './AuthContext';
 import { AdminView } from '@/lib/types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavItem {
   id: AdminView;
@@ -135,8 +136,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        {/* Sidebar Footer: Switch to Staff Mobile + Team Count + Logout */}
+        {/* Sidebar Footer: Install App + Switch to Staff Mobile + Team Count + Logout */}
         <div className="p-3 shrink-0 border-t border-outline-variant flex flex-col gap-2">
+          <PWAInstallButton collapsed={collapsed} variant="sidebar" />
           <button
             type="button"
             onClick={openStaffMobile}
@@ -225,6 +227,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </nav>
             </div>
             <div className="p-3 border-t border-outline-variant flex flex-col gap-2">
+              <PWAInstallButton variant="full" />
               <button
                 type="button"
                 onClick={openStaffMobile}
