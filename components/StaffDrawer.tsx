@@ -3,7 +3,13 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, X } from 'lucide-react';
 import { useCrm } from './CrmContext';
-import { StaffMember } from '@/lib/types';
+import {
+  PERMISSION_ACTIONS,
+  PERMISSION_MODULES,
+  REPORTING_DESIGNATIONS,
+  ReportingDesignation,
+  StaffMember,
+} from '@/lib/types';
 
 interface StaffDrawerProps {
   open: boolean;
@@ -29,16 +35,41 @@ function StaffDrawerForm({
   editingMember: StaffMember | null;
   onClose: () => void;
 }) {
-  const { locations, saveStaff, showToast } = useCrm();
+  const { roles, staff, locations, saveStaff, setAdminView, showToast } = useCrm();
+
+  const initialRole =
+    (editingMember?.roleId
+      ? roles.find((r) => r.id === editingMember.roleId)
+      : roles.find((r) => r.name.toLowerCase() === (editingMember?.role ?? '').toLowerCase())) ??
+    roles.find((r) => r.defaultDesignation === 'Executive') ??
+    roles[0];
 
   const [name, setName] = useState(editingMember?.name ?? '');
   const [phone, setPhone] = useState(editingMember?.phone ?? '+91 ');
   const [email, setEmail] = useState(editingMember?.email ?? '');
-  const [password, setPassword] = useState(editingMember?.password || 'NetsField@2026');
+  const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
-  const [selectedLocs, setSelectedLocs] = useState<string[]>(
-    editingMember ? editingMember.locationIds : locations.slice(0, 2).map((l) => l.id)
+  const [selectedRoleId, setSelectedRoleId] = useState<string>(initialRole?.id ?? '');
+  const [reportingDesignation, setReportingDesignation] = useState<ReportingDesignation>(
+    editingMember?.reportingDesignation ?? initialRole?.defaultDesignation ?? 'Executive'
   );
+  const [reportingManagerId, setReportingManagerId] = useState<string>(
+    editingMember?.reportingManagerId ?? ''
+  );
+  const [selectedLocs, setSelectedLocs] = useState<string[]>(
+    editingMember ? editingMember.locationIds : []
+  );
+
+  const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? initialRole;
+  const managerOptions = staff.filter((s) => s.id !== editingMember?.id);
+
+  const handleRoleChange = (nextRoleId: string) => {
+    setSelectedRoleId(nextRoleId);
+    const matched = roles.find((r) => r.id === nextRoleId);
+    if (matched) {
+      setReportingDesignation(matched.defaultDesignation);
+    }
+  };
 
   const toggleLoc = (id: string) => {
     setSelectedLocs((prev) =>
@@ -52,13 +83,25 @@ function StaffDrawerForm({
       showToast('Please enter staff name and email address.', 'warning');
       return;
     }
+    const trimmedPassword = password.trim();
+    if (!editingMember && trimmedPassword.length < 6) {
+      showToast('Please set a password of at least 6 characters for this new staff account.', 'warning');
+      return;
+    }
+    if (editingMember && trimmedPassword.length > 0 && trimmedPassword.length < 6) {
+      showToast('New password must be at least 6 characters long.', 'warning');
+      return;
+    }
     saveStaff({
       id: editingMember?.id,
       name: name.trim(),
       phone: phone.trim(),
-      email: email.trim(),
-      password: password || 'NetsField@2026',
-      role: 'Field Sales Executive',
+      email: email.trim().toLowerCase(),
+      password: trimmedPassword || undefined,
+      role: selectedRole?.name ?? editingMember?.role ?? 'Field Sales Executive',
+      roleId: selectedRole?.id,
+      reportingDesignation,
+      reportingManagerId: reportingManagerId || undefined,
       locationIds: selectedLocs,
       active: editingMember ? editingMember.active : true,
     });
@@ -72,9 +115,9 @@ function StaffDrawerForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-staff-heading"
-        className="w-full max-w-lg bg-surface-container-lowest min-h-screen border-l border-outline-variant shadow-xl flex flex-col justify-between"
+        className="w-full max-w-lg bg-surface-container-lowest h-dvh max-h-dvh border-l border-outline-variant shadow-xl flex flex-col overflow-hidden"
       >
-        <div className="flex flex-col flex-1 overflow-y-auto">
+        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-contain">
           <header className="px-6 py-4 border-b border-outline-variant flex items-center justify-between gap-2">
             <div>
               <h2
@@ -145,44 +188,145 @@ function StaffDrawerForm({
               </div>
             </div>
 
-            {/* Password & Role */}
+            {/* Password */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="staff-password" className="text-[13px] font-semibold text-on-surface">
+                {editingMember ? 'Reset Password (optional)' : 'Password'}
+              </label>
+              <div className="relative">
+                <input
+                  id="staff-password"
+                  type={showPwd ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required={!editingMember}
+                  placeholder={
+                    editingMember ? 'Leave blank to keep current' : 'Minimum 6 characters'
+                  }
+                  className="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-mono text-[12px] pl-3 pr-9 py-2.5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd((v) => !v)}
+                  aria-label={showPwd ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
+                >
+                  {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {editingMember && (
+                <span className="text-[11px] text-on-surface-variant">
+                  Leave empty to keep the staff member&apos;s existing login password.
+                </span>
+              )}
+            </div>
+
+            {/* Role & Reporting Designation */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="staff-password" className="text-[13px] font-semibold text-on-surface">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="staff-password"
-                    type={showPwd ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 8 characters"
-                    className="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-mono text-[12px] pl-3 pr-9 py-2.5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="staff-role" className="text-[13px] font-semibold text-on-surface">
+                    Role
+                  </label>
                   <button
                     type="button"
-                    onClick={() => setShowPwd((v) => !v)}
-                    aria-label={showPwd ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      setAdminView('roles');
+                    }}
+                    className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                   >
-                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    Manage Roles
                   </button>
                 </div>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="staff-role" className="text-[13px] font-semibold text-on-surface">
-                  Role
-                </label>
-                <input
+                <select
                   id="staff-role"
-                  type="text"
-                  value="Field Sales Executive"
-                  readOnly
-                  className="rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-[14px] px-3 py-2 cursor-default focus:outline-none"
-                />
+                  value={selectedRoleId}
+                  onChange={(e) => handleRoleChange(e.target.value)}
+                  className="rounded-lg border border-outline-variant bg-surface text-on-surface text-[14px] px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="staff-reporting-designation"
+                  className="text-[13px] font-semibold text-on-surface"
+                >
+                  Reporting Designation
+                </label>
+                <select
+                  id="staff-reporting-designation"
+                  value={reportingDesignation}
+                  onChange={(e) =>
+                    setReportingDesignation(e.target.value as ReportingDesignation)
+                  }
+                  className="rounded-lg border border-outline-variant bg-surface text-on-surface text-[14px] px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {REPORTING_DESIGNATIONS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
+
+            {/* Optional Reports To (Manager) */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="staff-reporting-manager"
+                className="text-[13px] font-semibold text-on-surface"
+              >
+                Reports To (optional)
+              </label>
+              <select
+                id="staff-reporting-manager"
+                value={reportingManagerId}
+                onChange={(e) => setReportingManagerId(e.target.value)}
+                className="rounded-lg border border-outline-variant bg-surface text-on-surface text-[14px] px-3 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="">Direct to Super Admin</option>
+                {managerOptions.map((mgr) => (
+                  <option key={mgr.id} value={mgr.id}>
+                    {mgr.name} ({mgr.reportingDesignation || mgr.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Role Permissions Snapshot */}
+            {selectedRole && (
+              <div className="rounded-xl border border-outline-variant bg-surface p-3 flex flex-col gap-2">
+                <span className="text-[12px] font-semibold text-on-surface">
+                  Access Preview: {selectedRole.name}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {PERMISSION_MODULES.map((mod) => {
+                    const row = selectedRole.permissions[mod.id];
+                    const enabled = PERMISSION_ACTIONS.filter((a) => row?.[a]).map((a) =>
+                      a.toUpperCase()[0]
+                    );
+                    if (enabled.length === 0) return null;
+                    return (
+                      <span
+                        key={mod.id}
+                        className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface-variant"
+                      >
+                        <strong className="text-on-surface">{mod.label.split(' ')[0]}:</strong>{' '}
+                        {enabled.join('/')}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Multi-select Location Assignment */}
             <fieldset className="flex flex-col gap-2.5 pt-1">

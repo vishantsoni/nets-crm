@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getMysqlPool, isMysqlConfigured } from '@/lib/mysql';
-import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { DEFAULT_COMPANY_SETTINGS } from '@/lib/seed';
-import { requireAuth } from '@/lib/auth';
+import { requireModuleAccess } from '@/lib/rbac-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,12 +52,8 @@ const settingsSchema = z.object({
 });
 
 export async function PUT(req: Request) {
-  const auth = requireAuth(req, ['admin']);
-  if (!auth.ok) return auth.response;
-
-  if (!isMysqlConfigured()) {
-    return NextResponse.json({ configured: false, error: 'MySQL not configured.' }, { status: 503 });
-  }
+  const access = await requireModuleAccess(req, 'settings', 'edit');
+  if (!access.ok) return access.response;
 
   let body: unknown;
   try {
@@ -74,8 +68,7 @@ export async function PUT(req: Request) {
   }
 
   try {
-    await ensureMysqlSchema();
-    const pool = getMysqlPool();
+    const pool = access.pool;
     const s = parsed.data;
     const lockedNote = DEFAULT_COMPANY_SETTINGS.mandatoryPaymentNote;
 

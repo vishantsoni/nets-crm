@@ -44,7 +44,11 @@ export function DailyVisitView() {
     closeLeadFromVisit,
     createQuotationFromContext,
     showToast,
+    can,
   } = useCrm();
+  const canAddVisit = can('visits', 'add');
+  const canCloseLead = can('locations', 'edit') || can('visits', 'add');
+  const canAddQuote = can('quotations', 'add');
 
   const rules = companySettings.visitFieldRules ?? {
     requirePrincipal: true,
@@ -1119,30 +1123,36 @@ export function DailyVisitView() {
 
         {/* Sticky Bottom Action Bar */}
         <footer className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-lowest border-t border-outline-variant px-3 py-2.5 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleCloseLead}
-            className="px-3 py-2.5 rounded-lg border border-error bg-surface-container-lowest text-error text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:bg-error-container"
-          >
-            Close Lead
-          </button>
+          {canCloseLead && (
+            <button
+              type="button"
+              onClick={handleCloseLead}
+              className="px-3 py-2.5 rounded-lg border border-error bg-surface-container-lowest text-error text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:bg-error-container"
+            >
+              Close Lead
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={handleSaveVisit}
-            className="px-3 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:bg-surface-container-low"
-          >
-            Save Visit
-          </button>
+          {canAddVisit && (
+            <button
+              type="button"
+              onClick={handleSaveVisit}
+              className="px-3 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:bg-surface-container-low"
+            >
+              Save Visit
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={handleCreateQuotation}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:opacity-95"
-          >
-            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Create Quote</span>
-          </button>
+          {canAddQuote && (
+            <button
+              type="button"
+              onClick={handleCreateQuotation}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-primary text-on-primary text-[12px] font-semibold whitespace-nowrap cursor-pointer hover:opacity-95"
+            >
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Create Quote</span>
+            </button>
+          )}
         </footer>
       </div>
     </div>

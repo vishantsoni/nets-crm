@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createAuthToken, verifyAdminLogin, verifyStaffLogin } from '@/lib/auth';
+import { attachSessionCookie, createAuthToken, verifyAdminLogin, verifyStaffLogin } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,5 +34,7 @@ export async function POST(req: Request) {
   }
 
   const token = createAuthToken(user);
-  return NextResponse.json({ token, user });
+  const res = NextResponse.json({ token, user });
+  attachSessionCookie(res, token);
+  return res;
 }

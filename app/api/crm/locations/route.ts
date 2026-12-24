@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getMysqlPool, isMysqlConfigured, parseJsonArray } from '@/lib/mysql';
-import { ensureMysqlSchema } from '@/lib/mysql-schema';
+import { parseJsonArray } from '@/lib/mysql';
 import type { RowDataPacket } from 'mysql2/promise';
-import { requireAuth } from '@/lib/auth';
+import { requireModuleAccess } from '@/lib/rbac-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,12 +19,8 @@ const assignStaffSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const auth = requireAuth(req, ['admin']);
-  if (!auth.ok) return auth.response;
-
-  if (!isMysqlConfigured()) {
-    return NextResponse.json({ configured: false, error: 'MySQL not configured.' }, { status: 503 });
-  }
+  const access = await requireModuleAccess(req, 'locations', 'add');
+  if (!access.ok) return access.response;
 
   let body: unknown;
   try {
@@ -40,8 +35,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    await ensureMysqlSchema();
-    const pool = getMysqlPool();
+    const pool = access.pool;
     const loc = parsed.data;
     await pool.execute(
       `INSERT INTO locations (id, name, city, zone_code)
@@ -57,12 +51,8 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const auth = requireAuth(req, ['admin']);
-  if (!auth.ok) return auth.response;
-
-  if (!isMysqlConfigured()) {
-    return NextResponse.json({ configured: false, error: 'MySQL not configured.' }, { status: 503 });
-  }
+  const access = await requireModuleAccess(req, 'locations', 'edit');
+  if (!access.ok) return access.response;
 
   let body: unknown;
   try {
@@ -77,8 +67,7 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    await ensureMysqlSchema();
-    const pool = getMysqlPool();
+    const pool = access.pool;
     const { locationId, staffIds } = parsed.data;
     const targetSet = new Set(staffIds);
 

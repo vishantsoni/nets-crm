@@ -1,6 +1,5 @@
-const CACHE_NAME = 'nets-crm-static-v1';
+const CACHE_NAME = 'nets-crm-static-v2';
 const APP_SHELL_ASSETS = [
-  '/',
   '/manifest.webmanifest',
   '/icon.svg',
   '/pwa-192x192.png',
@@ -42,10 +41,10 @@ self.addEventListener('fetch', (event) => {
   // Never cache authenticated API calls
   if (url.pathname.startsWith('/api/')) return;
 
-  // Navigation requests: network first, fallback to cached shell when offline
+  // Navigation requests: always try network first (avoid stale HTML vs new JS chunk mismatches)
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
@@ -58,12 +57,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets and public icons: cache-first / stale-while-revalidate
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
-    /\.(?:png|svg|jpg|jpeg|webp|ico|woff2?|css|js|webmanifest)$/i.test(url.pathname);
+  // Next.js JS/CSS chunks: network-first so updated builds never collide with stale cached bundles
+  if (
+    url.pathname.startsWith('/_next/') ||
+    /\.(?:js|css)$/i.test(url.pathname)
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
-  if (isStaticAsset) {
+  // Immutable images, icons, fonts, and manifest: stale-while-revalidate
+  const isMediaAsset = /\.(?:png|svg|jpg|jpeg|webp|ico|woff2?|webmanifest)$/i.test(url.pathname);
+
+  if (isMediaAsset) {
     event.respondWith(
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)

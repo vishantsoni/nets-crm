@@ -64,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       className={`${alata.variable} ${instrumentSans.variable} ${sourceCodePro.variable}`}
+      suppressHydrationWarning
     >
       <body className="bg-surface text-on-surface font-body antialiased" suppressHydrationWarning>
         {children}

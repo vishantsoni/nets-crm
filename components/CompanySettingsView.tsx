@@ -13,6 +13,7 @@ import {
   Save,
   Settings,
   SlidersHorizontal,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -43,7 +44,18 @@ export function CompanySettingsView() {
 }
 
 function CompanySettingsForm() {
-  const { companySettings, updateCompanySettings, resetCompanySettings, showToast } = useCrm();
+  const {
+    companySettings,
+    updateCompanySettings,
+    resetCompanySettings,
+    flushAllData,
+    showToast,
+    can,
+    isAdminAuth,
+  } = useCrm();
+  const canEditSettings = can('settings', 'edit');
+  const [confirmFlushOpen, setConfirmFlushOpen] = useState(false);
+  const [flushing, setFlushing] = useState(false);
 
   const [companyName, setCompanyName] = useState(companySettings.companyName);
   const [phone, setPhone] = useState(companySettings.phone);
@@ -153,24 +165,28 @@ function CompanySettingsForm() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={resetCompanySettings}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] sm:text-[13px] font-semibold hover:bg-surface-container-low cursor-pointer whitespace-nowrap"
-          >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Reset Defaults</span>
-            <span className="sm:hidden">Reset</span>
-          </button>
+          {canEditSettings && (
+            <>
+              <button
+                type="button"
+                onClick={resetCompanySettings}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] sm:text-[13px] font-semibold hover:bg-surface-container-low cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Reset Defaults</span>
+                <span className="sm:hidden">Reset</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-[12px] sm:text-[13px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
-          >
-            <Save className="w-4 h-4" aria-hidden="true" />
-            <span>Save Settings</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-[12px] sm:text-[13px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
+              >
+                <Save className="w-4 h-4" aria-hidden="true" />
+                <span>Save Settings</span>
+              </button>
+            </>
+          )}
 
           <div className="hidden sm:flex w-9 h-9 rounded-full bg-primary text-on-primary text-[13px] font-semibold items-center justify-center shrink-0">
             AK
@@ -637,7 +653,75 @@ function CompanySettingsForm() {
             </div>
           </section>
         </form>
+
+        {/* Data Reset / Flush Card — Super Admin only */}
+        {isAdminAuth && (
+          <section className="max-w-5xl mt-6 bg-surface-container-lowest border border-error/30 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="text-[16px] font-semibold text-on-surface">
+                  Flush All CRM Data
+                </h2>
+                <p className="text-[12px] text-on-surface-variant mt-0.5 max-w-xl">
+                  Permanently delete all staff, institutions, visits, quotations, and extra locations from both the database and browser cache. Only <strong>Bengaluru East</strong> location, your Admin login, and Company Settings will remain.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setConfirmFlushOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-error text-error bg-surface-container-lowest hover:bg-error-container text-[13px] font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Flush All Data</span>
+            </button>
+          </section>
+        )}
       </main>
+
+      {confirmFlushOpen && (
+        <div className="fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="flush-confirm-title"
+            className="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl p-6 flex flex-col gap-4"
+          >
+            <h3 id="flush-confirm-title" className="font-headline text-[19px] text-on-surface">
+              Flush all CRM records?
+            </h3>
+            <p className="text-[13px] text-on-surface-variant leading-relaxed">
+              This will delete all staff accounts, schools/institutions, visit logs, quotations, and all locations except <strong>Bengaluru East</strong>. Your Admin login and Company Settings will not be deleted.
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={flushing}
+                onClick={() => setConfirmFlushOpen(false)}
+                className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[13px] font-semibold hover:bg-surface-container-low cursor-pointer disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={flushing}
+                onClick={async () => {
+                  setFlushing(true);
+                  const ok = await flushAllData();
+                  setFlushing(false);
+                  if (ok) setConfirmFlushOpen(false);
+                }}
+                className="px-4 py-2 rounded-lg bg-error text-on-error text-[13px] font-semibold hover:opacity-95 cursor-pointer disabled:opacity-60"
+              >
+                {flushing ? 'Flushing...' : 'Yes, Flush Everything'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

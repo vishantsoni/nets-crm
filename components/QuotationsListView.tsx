@@ -20,7 +20,10 @@ export function QuotationsListView() {
     openQuotationEditor,
     openQuotationPreview,
     convertQuotationToOrder,
+    can,
   } = useCrm();
+  const canAddQuote = can('quotations', 'add');
+  const canEditQuote = can('quotations', 'edit');
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | QuotationStatus>('all');
@@ -54,14 +57,16 @@ export function QuotationsListView() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => createQuotationFromContext({})}
-            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Quote</span>
-          </button>
+          {canAddQuote && (
+            <button
+              type="button"
+              onClick={() => createQuotationFromContext({})}
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-95 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              <span>New Quote</span>
+            </button>
+          )}
 
           <div className="hidden sm:flex w-9 h-9 rounded-full bg-primary text-on-primary text-[13px] font-semibold items-center justify-center shrink-0">
             AK
@@ -131,14 +136,16 @@ export function QuotationsListView() {
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => openQuotationEditor(qt.id)}
-                      className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface text-[12px] font-semibold cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
+                    {canEditQuote && (
+                      <button
+                        type="button"
+                        onClick={() => openQuotationEditor(qt.id)}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface text-[12px] font-semibold cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => openQuotationPreview(qt.id, 'quotation')}
@@ -156,7 +163,7 @@ export function QuotationsListView() {
                         <FileCheck2 className="w-3.5 h-3.5" />
                         <span>Order PDF</span>
                       </button>
-                    ) : (
+                    ) : canEditQuote ? (
                       <button
                         type="button"
                         onClick={() => convertQuotationToOrder(qt.id)}
@@ -165,7 +172,7 @@ export function QuotationsListView() {
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Order</span>
                       </button>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               );
@@ -241,14 +248,16 @@ export function QuotationsListView() {
                       </td>
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openQuotationEditor(qt.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold hover:bg-surface-container-low cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                            <span>Edit</span>
-                          </button>
+                          {canEditQuote && (
+                            <button
+                              type="button"
+                              onClick={() => openQuotationEditor(qt.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-[12px] font-semibold hover:bg-surface-container-low cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => openQuotationPreview(qt.id, 'quotation')}
@@ -266,7 +275,7 @@ export function QuotationsListView() {
                               <FileCheck2 className="w-3.5 h-3.5" />
                               <span>Order PDF</span>
                             </button>
-                          ) : (
+                          ) : canEditQuote ? (
                             <button
                               type="button"
                               onClick={() => convertQuotationToOrder(qt.id)}
@@ -275,7 +284,7 @@ export function QuotationsListView() {
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Order</span>
                             </button>
-                          )}
+                          ) : null}
                         </div>
                       </td>
                     </tr>

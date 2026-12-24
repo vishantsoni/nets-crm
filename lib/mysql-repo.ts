@@ -2,20 +2,25 @@ import type { RowDataPacket } from 'mysql2/promise';
 import {
   BankSnapshot,
   CompanySettings,
+  CustomRole,
   HodEntry,
   Institution,
   LocationZone,
   Quotation,
   QuotationLineItem,
+  ReportingDesignation,
+  RolePermissions,
   StaffMember,
   StudentStreamEntry,
   VisitFieldRules,
   VisitRecord,
 } from './types';
-import { DEFAULT_COMPANY_SETTINGS } from './seed';
+import { DEFAULT_COMPANY_SETTINGS, INITIAL_ROLES } from './seed';
 import { getMysqlPool, parseJsonArray, parseJsonObject } from './mysql';
+import { normalizeRolePermissions } from './permissions';
 
 export interface CrmBootstrapPayload {
+  roles: CustomRole[];
   staff: StaffMember[];
   locations: LocationZone[];
   institutions: Institution[];
@@ -30,12 +35,15 @@ export interface CrmBootstrapPayload {
 export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
   const pool = getMysqlPool();
 
+  const [roleRows] = await pool.execute<RowDataPacket[]>(
+    'SELECT id, name, description, default_designation, is_system, permissions FROM roles ORDER BY created_at ASC, id ASC'
+  );
   const [locationRows] = await pool.execute<RowDataPacket[]>(
     'SELECT id, name, city, zone_code FROM locations ORDER BY created_at ASC, id ASC'
   );
   // Explicitly omit password_hash from API reads
   const [staffRows] = await pool.execute<RowDataPacket[]>(
-    `SELECT id, name, initials, phone, email, role, location_ids, active,
+    `SELECT id, name, initials, phone, email, role, role_id, reporting_designation, reporting_manager_id, location_ids, active,
             baseline_assigned, baseline_visits, baseline_quotes_value, baseline_quotes_count, baseline_orders, baseline_closed
      FROM staff ORDER BY created_at DESC, id ASC`
   );
@@ -78,6 +86,20 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
     zoneCode: String(r.zone_code),
   }));
 
+  const roles: CustomRole[] =
+    roleRows.length > 0
+      ? roleRows.map((r) => ({
+          id: String(r.id),
+          name: String(r.name),
+          description: String(r.description ?? ''),
+          defaultDesignation: (String(r.default_designation || 'Executive') as ReportingDesignation),
+          isSystem: Boolean(r.is_system),
+          permissions: normalizeRolePermissions(
+            parseJsonObject<Partial<RolePermissions>>(r.permissions, {})
+          ),
+        }))
+      : INITIAL_ROLES;
+
   const staff: StaffMember[] = staffRows.map((r) => ({
     id: String(r.id),
     name: String(r.name),
@@ -85,7 +107,12 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
     phone: String(r.phone),
     email: String(r.email),
     password: '', // Never returned from server
-    role: 'Field Sales Executive',
+    role: String(r.role || 'Field Sales Executive'),
+    roleId: r.role_id ? String(r.role_id) : undefined,
+    reportingDesignation: r.reporting_designation
+      ? (String(r.reporting_designation) as ReportingDesignation)
+      : 'Executive',
+    reportingManagerId: r.reporting_manager_id ? String(r.reporting_manager_id) : undefined,
     locationIds: parseJsonArray<string>(r.location_ids, []),
     active: Boolean(r.active),
     baselineAssigned: Number(r.baseline_assigned ?? 0),
@@ -218,15 +245,16 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
   }
 
   return {
+    roles,
     staff,
     locations,
     institutions,
     visits,
     quotations,
     companySettings,
-    nextQuoteNum: counterMap.get('nextQuoteNum') ?? 1006,
-    nextOrderNum: counterMap.get('nextOrderNum') ?? 8843,
-    nextVisitNum: counterMap.get('nextVisitNum') ?? 2050,
+    nextQuoteNum: counterMap.get('nextQuoteNum') ?? 1001,
+    nextOrderNum: counterMap.get('nextOrderNum') ?? 1001,
+    nextVisitNum: counterMap.get('nextVisitNum') ?? 1001,
   };
 }
 

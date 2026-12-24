@@ -5,6 +5,7 @@ import { getMysqlPool, isMysqlConfigured, parseJsonObject } from '@/lib/mysql';
 import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { bumpCounter } from '@/lib/mysql-repo';
 import { requireAuth } from '@/lib/auth';
+import { getStaffRbacContext } from '@/lib/rbac-server';
 import { CORE_HOD_SUBJECTS, VisitFieldRules } from '@/lib/types';
 import { DEFAULT_COMPANY_SETTINGS } from '@/lib/seed';
 
@@ -79,6 +80,24 @@ export async function POST(req: Request) {
     await ensureMysqlSchema();
     const pool = getMysqlPool();
     const v = parsed.data;
+    if (auth.session.role === 'staff') {
+      const rbac = await getStaffRbacContext(pool, auth.session.sub);
+      if (!rbac) {
+        return NextResponse.json({ error: 'Active staff profile not found.' }, { status: 403 });
+      }
+      if (!rbac.permissions.visits.add) {
+        return NextResponse.json(
+          { error: 'Permission denied: your role does not allow logging visits.' },
+          { status: 403 }
+        );
+      }
+      if (!rbac.locationIds.has(v.locationId)) {
+        return NextResponse.json(
+          { error: 'You can only log visits inside your assigned locations.' },
+          { status: 403 }
+        );
+      }
+    }
     const effectiveStaffId = auth.session.role === 'staff' ? auth.session.sub : v.staffId;
 
     const [settingsRows] = await pool.execute<RowDataPacket[]>(

@@ -1,4 +1,45 @@
-export type RoleTitle = 'Field Sales Executive';
+export type RoleTitle = string;
+
+export const REPORTING_DESIGNATIONS = [
+  'Sales Manager',
+  'Area Sales Manager',
+  'Executive',
+] as const;
+
+export type ReportingDesignation = (typeof REPORTING_DESIGNATIONS)[number];
+
+export const PERMISSION_ACTIONS = ['read', 'add', 'edit', 'delete'] as const;
+export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
+
+export const PERMISSION_MODULES = [
+  { id: 'dashboard', label: 'Dashboard & Analytics' },
+  { id: 'staff', label: 'Staff List' },
+  { id: 'locations', label: 'Locations & Schools' },
+  { id: 'visits', label: 'Daily Visits' },
+  { id: 'quotations', label: 'Quotations & Orders' },
+  { id: 'settings', label: 'Company Settings' },
+  { id: 'roles', label: 'Roles & Permissions' },
+] as const;
+
+export type PermissionModuleId = (typeof PERMISSION_MODULES)[number]['id'];
+
+export interface CrudPermissions {
+  read: boolean;
+  add: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export type RolePermissions = Record<PermissionModuleId, CrudPermissions>;
+
+export interface CustomRole {
+  id: string;
+  name: string;
+  description: string;
+  defaultDesignation: ReportingDesignation;
+  isSystem?: boolean;
+  permissions: RolePermissions;
+}
 
 export type OrderStatus = 'no_order' | 'quotation_needed' | 'order_confirmed';
 
@@ -12,8 +53,11 @@ export interface StaffMember {
   initials: string;
   phone: string;
   email: string;
-  password: string;
+  password?: string;
   role: RoleTitle;
+  roleId?: string;
+  reportingDesignation?: ReportingDesignation;
+  reportingManagerId?: string;
   locationIds: string[];
   active: boolean;
   baselineAssigned?: number;
@@ -171,6 +215,7 @@ export interface CompanySettings {
 export type AdminView =
   | 'dashboard'
   | 'staff-list'
+  | 'roles'
   | 'staff-report'
   | 'locations'
   | 'quotations'

@@ -13,35 +13,63 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   School,
+  ShieldCheck,
   Smartphone,
   X,
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { useAuth } from './AuthContext';
-import { AdminView } from '@/lib/types';
+import { AdminView, PermissionModuleId } from '@/lib/types';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavItem {
   id: AdminView;
   label: string;
+  moduleId: PermissionModuleId;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard (All Report)', icon: LayoutDashboard },
-  { id: 'staff-list', label: 'Staff List', icon: IdCard },
-  { id: 'staff-report', label: 'Staff-Wise Report', icon: BarChart3 },
-  { id: 'locations', label: 'Locations & Schools', icon: School },
-  { id: 'quotations', label: 'Quotations & Orders', icon: FileText },
-  { id: 'settings', label: 'Company & Bank Settings', icon: Building2 },
+  { id: 'dashboard', label: 'Dashboard (All Report)', moduleId: 'dashboard', icon: LayoutDashboard },
+  { id: 'staff-list', label: 'Staff List', moduleId: 'staff', icon: IdCard },
+  { id: 'roles', label: 'Roles & Permissions', moduleId: 'roles', icon: ShieldCheck },
+  { id: 'staff-report', label: 'Staff-Wise Report', moduleId: 'dashboard', icon: BarChart3 },
+  { id: 'locations', label: 'Locations & Schools', moduleId: 'locations', icon: School },
+  { id: 'quotations', label: 'Quotations & Orders', moduleId: 'quotations', icon: FileText },
+  { id: 'settings', label: 'Company & Bank Settings', moduleId: 'settings', icon: Building2 },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
-  const { adminView, setAdminView, setAppMode, setStaffView, staff } = useCrm();
+  const { adminView, setAdminView, setAppMode, setStaffView, staff, can, isAdminAuth, currentRole } = useCrm();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const visibleNavItems = React.useMemo(
+    () => NAV_ITEMS.filter((item) => can(item.moduleId, 'read')),
+    [can]
+  );
+
+  // Redirect to first permitted view when a staff user opens Management Console
+  React.useEffect(() => {
+    const viewModuleMap: Record<AdminView, PermissionModuleId> = {
+      dashboard: 'dashboard',
+      'staff-list': 'staff',
+      roles: 'roles',
+      'staff-report': 'dashboard',
+      locations: 'locations',
+      quotations: 'quotations',
+      'quotation-editor': 'quotations',
+      'quotation-preview': 'quotations',
+      settings: 'settings',
+    };
+    const requiredMod = viewModuleMap[adminView];
+    if (!can(requiredMod, 'read') && visibleNavItems.length > 0) {
+      setAdminView(visibleNavItems[0].id);
+    }
+  }, [adminView, can, visibleNavItems, setAdminView]);
+
+  const roleBadgeLabel = isAdminAuth ? 'Super Admin' : currentRole?.name || 'Team Member';
   const activeStaffCount = staff.filter((s) => s.active).length;
 
   const isActive = (id: AdminView) => {
@@ -91,7 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     NETS Field CRM
                   </span>
                   <span className="text-[12px] font-medium text-on-surface-variant truncate">
-                    Admin Console
+                    {roleBadgeLabel}
                   </span>
                 </div>
               )}
@@ -112,7 +140,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           {/* Primary Navigation */}
           <nav aria-label="Primary Navigation" className="p-2.5 flex flex-col gap-1 overflow-y-auto">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.id);
               return (
@@ -192,7 +220,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[14px] font-semibold text-on-surface">NETS Field CRM</span>
-                    <span className="text-[12px] text-on-surface-variant">Admin Console</span>
+                    <span className="text-[12px] text-on-surface-variant">{roleBadgeLabel}</span>
                   </div>
                 </div>
                 <button
@@ -205,7 +233,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
               <nav className="p-3 flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => {
+                {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.id);
                   return (

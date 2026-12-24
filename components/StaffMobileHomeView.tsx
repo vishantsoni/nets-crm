@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -17,8 +17,10 @@ import {
   Plus,
   School,
   Search,
+  ShieldCheck,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { useAuth } from './AuthContext';
@@ -30,7 +32,12 @@ import {
   getOffsetDateISO,
   getTodayISO,
 } from '@/lib/format';
-import { StaffTab } from '@/lib/types';
+import {
+  LocationZone,
+  PERMISSION_ACTIONS,
+  PERMISSION_MODULES,
+  StaffTab,
+} from '@/lib/types';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -55,15 +62,29 @@ export function StaffMobileHomeView() {
     setAppMode,
     setAdminView,
     startPunchInVisit,
+    addInstitution,
     createQuotationFromContext,
     openQuotationPreview,
     openQuotationEditor,
     showToast,
+    can,
+    currentRole,
+    effectivePermissions,
+    hasManagementAccess,
   } = useCrm();
+
+  const canReadLocations = can('locations', 'read');
+  const canAddSchool = can('locations', 'add');
+  const canReadVisits = can('visits', 'read');
+  const canAddVisit = can('visits', 'add');
+  const canReadQuotes = can('quotations', 'read');
+  const canAddQuote = can('quotations', 'add');
+  const canEditQuote = can('quotations', 'edit');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedZoneId, setSelectedZoneId] = useState<string>('all');
   const [locatingId, setLocatingId] = useState<string | null>(null);
+  const [showAddSchoolModal, setShowAddSchoolModal] = useState(false);
 
   const activeStaff = useMemo(
     () => staff.find((s) => s.id === activeStaffId) ?? staff[0],
@@ -227,10 +248,14 @@ export function StaffMobileHomeView() {
 
   const navItems: Array<{ id: StaffTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'followups', label: 'Follow-Ups', icon: CalendarClock },
-    { id: 'quotes', label: 'Quotes', icon: FileText },
+    ...(canReadVisits ? [{ id: 'followups' as StaffTab, label: 'Follow-Ups', icon: CalendarClock }] : []),
+    ...(canReadQuotes ? [{ id: 'quotes' as StaffTab, label: 'Quotes', icon: FileText }] : []),
     { id: 'profile', label: 'Profile', icon: User },
   ];
+
+  const effectiveTab: StaffTab = navItems.some((n) => n.id === staffTab) ? staffTab : 'home';
+  const navGridClass =
+    navItems.length === 2 ? 'grid-cols-2' : navItems.length === 3 ? 'grid-cols-3' : 'grid-cols-4';
 
   const shortTomorrowLabel = formatDisplayDate(tomorrowISO).replace(/\s+\d{4}$/, '');
 
@@ -284,9 +309,28 @@ export function StaffMobileHomeView() {
           </div>
         </header>
 
+        {/* Admin Role Preview Banner */}
+        {!isStaffUser && activeStaff && (
+          <div className="bg-primary-container border-b border-outline-variant px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold text-on-primary-container">
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                Previewing role: {currentRole?.name ?? activeStaff.role}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={goBackToAdmin}
+              className="underline cursor-pointer shrink-0"
+            >
+              Exit
+            </button>
+          </div>
+        )}
+
         {/* Scrollable Content */}
         <main className="flex-1 px-4 pt-4 pb-24 flex flex-col gap-4">
-          {staffTab === 'home' && (
+          {effectiveTab === 'home' && (
             <motion.div
               key="tab-home"
               initial={{ opacity: 0, y: 6 }}
@@ -295,7 +339,7 @@ export function StaffMobileHomeView() {
               className="flex flex-col gap-4"
             >
               {/* Prominent Amber Alert Banner: Tomorrow's Follow-Ups */}
-              {tomorrowFollowUps.length > 0 && (
+              {canReadVisits && tomorrowFollowUps.length > 0 && (
                 <section
                   aria-labelledby="followups-heading"
                   className="rounded-xl bg-warning-container border border-warning p-4 flex flex-col gap-2.5"
@@ -346,13 +390,15 @@ export function StaffMobileHomeView() {
                             <Phone className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                             Call
                           </a>
-                          <button
-                            type="button"
-                            onClick={() => handlePunchIn(institution.id)}
-                            className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-95"
-                          >
-                            View
-                          </button>
+                          {canAddVisit && (
+                            <button
+                              type="button"
+                              onClick={() => handlePunchIn(institution.id)}
+                              className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-95"
+                            >
+                              View
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -360,69 +406,102 @@ export function StaffMobileHomeView() {
                 </section>
               )}
 
-              {/* 2x2 Quick Stats Grid */}
-              <section aria-label="Quick Stats" className="grid grid-cols-2 gap-2.5">
-                <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[12px] font-semibold text-on-surface-variant">
-                      Open Schools
-                    </span>
-                    <School className="w-4 h-4 text-primary" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
-                    {openAssignedSchools.length}
-                  </span>
-                </div>
+              {/* Quick Stats Grid — filtered by role */}
+              {(canReadLocations || canReadVisits || canReadQuotes) && (
+                <section aria-label="Quick Stats" className="grid grid-cols-2 gap-2.5">
+                  {canReadLocations && (
+                    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[12px] font-semibold text-on-surface-variant">
+                          Open Schools
+                        </span>
+                        <School className="w-4 h-4 text-primary" aria-hidden="true" />
+                      </div>
+                      <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
+                        {openAssignedSchools.length}
+                      </span>
+                    </div>
+                  )}
 
-                <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[12px] font-semibold text-on-surface-variant">
-                      Visits Today
-                    </span>
-                    <MapPin className="w-4 h-4 text-emerald-accent" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
-                    {visitsTodayCount}
-                  </span>
-                </div>
+                  {canReadVisits && (
+                    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[12px] font-semibold text-on-surface-variant">
+                          Visits Today
+                        </span>
+                        <MapPin className="w-4 h-4 text-emerald-accent" aria-hidden="true" />
+                      </div>
+                      <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
+                        {visitsTodayCount}
+                      </span>
+                    </div>
+                  )}
 
-                <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[12px] font-semibold text-on-surface-variant">
-                      Quotes Made
-                    </span>
-                    <FileText className="w-4 h-4 text-primary" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
-                    {quotesMadeCount}
-                  </span>
-                </div>
+                  {canReadQuotes && (
+                    <>
+                      <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[12px] font-semibold text-on-surface-variant">
+                            Quotes Made
+                          </span>
+                          <FileText className="w-4 h-4 text-primary" aria-hidden="true" />
+                        </div>
+                        <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
+                          {quotesMadeCount}
+                        </span>
+                      </div>
 
-                <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[12px] font-semibold text-on-surface-variant">
-                      Orders
-                    </span>
-                    <BadgeCheck className="w-4 h-4 text-emerald-accent" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
-                    {ordersCount}
-                  </span>
-                </div>
-              </section>
+                      <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[12px] font-semibold text-on-surface-variant">
+                            Orders
+                          </span>
+                          <BadgeCheck className="w-4 h-4 text-emerald-accent" aria-hidden="true" />
+                        </div>
+                        <span className="font-display text-[28px] leading-tight text-on-surface tabular-nums">
+                          {ordersCount}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
 
               {/* Assigned Open Schools */}
-              <section aria-labelledby="open-schools-heading" className="flex flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2
-                    id="open-schools-heading"
-                    className="text-[16px] font-semibold text-on-surface"
-                  >
-                    Assigned Open Schools
+              {!canReadLocations ? (
+                <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 text-center flex flex-col items-center gap-2">
+                  <ShieldCheck className="w-6 h-6 text-primary" aria-hidden="true" />
+                  <h2 className="text-[15px] font-semibold text-on-surface">
+                    Schools list restricted
                   </h2>
-                  <span className="text-[12px] text-on-surface-variant whitespace-nowrap">
-                    Closed leads hidden
-                  </span>
+                  <p className="text-[12px] text-on-surface-variant">
+                    Your role ({currentRole?.name ?? 'Assigned Role'}) does not have Read access to Locations &amp; Schools.
+                  </p>
+                </section>
+              ) : (
+              <section aria-labelledby="open-schools-heading" className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2
+                      id="open-schools-heading"
+                      className="text-[16px] font-semibold text-on-surface"
+                    >
+                      Assigned Open Schools
+                    </h2>
+                    <span className="text-[11px] text-on-surface-variant whitespace-nowrap">
+                      Closed leads hidden
+                    </span>
+                  </div>
+                  {canAddSchool && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddSchoolModal(true)}
+                      className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[12px] font-semibold hover:opacity-95 cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Add School</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Search Input */}
@@ -481,14 +560,26 @@ export function StaffMobileHomeView() {
                 {/* Open Schools Cards */}
                 <div className="flex flex-col gap-2.5">
                   {filteredSchools.length === 0 ? (
-                    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 text-center flex flex-col items-center gap-2">
+                    <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 text-center flex flex-col items-center gap-2.5">
                       <CheckCircle2 className="w-6 h-6 text-emerald-accent" aria-hidden="true" />
                       <p className="text-[14px] font-semibold text-on-surface">
                         No open schools found
                       </p>
                       <p className="text-[12px] text-on-surface-variant">
-                        Closed leads are automatically hidden for all staff in this zone.
+                        {canAddSchool
+                          ? 'Not in the list? Add a new school you visited to log your report.'
+                          : 'No open schools assigned in this zone yet.'}
                       </p>
+                      {canAddSchool && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAddSchoolModal(true)}
+                          className="mt-1 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-95 cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" aria-hidden="true" />
+                          <span>Add New School</span>
+                        </button>
+                      )}
                     </div>
                   ) : (
                     filteredSchools.map((inst) => {
@@ -531,27 +622,30 @@ export function StaffMobileHomeView() {
                             </a>
                           </div>
 
-                          <button
-                            type="button"
-                            disabled={isLocating}
-                            onClick={() => handlePunchIn(inst.id)}
-                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-accent text-on-emerald text-[13px] font-semibold cursor-pointer hover:opacity-95 disabled:opacity-70 transition-opacity"
-                          >
-                            <LocateFixed className="w-4 h-4" aria-hidden="true" />
-                            <span>
-                              {isLocating ? 'Capturing GPS...' : 'Punch-In / Start Visit'}
-                            </span>
-                          </button>
+                          {canAddVisit && (
+                            <button
+                              type="button"
+                              disabled={isLocating}
+                              onClick={() => handlePunchIn(inst.id)}
+                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-accent text-on-emerald text-[13px] font-semibold cursor-pointer hover:opacity-95 disabled:opacity-70 transition-opacity"
+                            >
+                              <LocateFixed className="w-4 h-4" aria-hidden="true" />
+                              <span>
+                                {isLocating ? 'Capturing GPS...' : 'Punch-In / Start Visit'}
+                              </span>
+                            </button>
+                          )}
                         </article>
                       );
                     })
                   )}
                 </div>
               </section>
+              )}
             </motion.div>
           )}
 
-          {staffTab === 'followups' && (
+          {effectiveTab === 'followups' && canReadVisits && (
             <motion.div
               key="tab-followups"
               initial={{ opacity: 0, y: 6 }}
@@ -619,14 +713,16 @@ export function StaffMobileHomeView() {
                             <Phone className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                             Call
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handlePunchIn(institution.id)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-accent text-on-emerald text-[12px] font-semibold cursor-pointer"
-                          >
-                            <LocateFixed className="w-3.5 h-3.5" aria-hidden="true" />
-                            Punch-In Visit
-                          </button>
+                          {canAddVisit && (
+                            <button
+                              type="button"
+                              onClick={() => handlePunchIn(institution.id)}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-accent text-on-emerald text-[12px] font-semibold cursor-pointer"
+                            >
+                              <LocateFixed className="w-3.5 h-3.5" aria-hidden="true" />
+                              Punch-In Visit
+                            </button>
+                          )}
                         </div>
                       </article>
                     );
@@ -636,7 +732,7 @@ export function StaffMobileHomeView() {
             </motion.div>
           )}
 
-          {staffTab === 'quotes' && (
+          {effectiveTab === 'quotes' && canReadQuotes && (
             <motion.div
               key="tab-quotes"
               initial={{ opacity: 0, y: 6 }}
@@ -653,19 +749,21 @@ export function StaffMobileHomeView() {
                     {staffQuotes.length} document{staffQuotes.length === 1 ? '' : 's'} linked to your zones
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    createQuotationFromContext({
-                      preparedByStaffId: activeStaff?.id,
-                      institutionId: openAssignedSchools[0]?.id,
-                    })
-                  }
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary text-on-primary text-[12px] font-semibold cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  New Quote
-                </button>
+                {canAddQuote && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      createQuotationFromContext({
+                        preparedByStaffId: activeStaff?.id,
+                        institutionId: openAssignedSchools[0]?.id,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-primary text-on-primary text-[12px] font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    New Quote
+                  </button>
+                )}
               </div>
 
               {staffQuotes.length === 0 ? (
@@ -705,13 +803,15 @@ export function StaffMobileHomeView() {
                           </span>
                         </div>
                         <div className="flex items-center gap-2 pt-1.5 border-t border-outline-variant">
-                          <button
-                            type="button"
-                            onClick={() => openQuotationEditor(q.id, true)}
-                            className="flex-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container-low"
-                          >
-                            Edit
-                          </button>
+                          {canEditQuote && (
+                            <button
+                              type="button"
+                              onClick={() => openQuotationEditor(q.id, true)}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container-low"
+                            >
+                              Edit
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => openQuotationPreview(q.id, 'quotation')}
@@ -741,7 +841,7 @@ export function StaffMobileHomeView() {
             </motion.div>
           )}
 
-          {staffTab === 'profile' && (
+          {effectiveTab === 'profile' && (
             <motion.div
               key="tab-profile"
               initial={{ opacity: 0, y: 6 }}
@@ -759,8 +859,11 @@ export function StaffMobileHomeView() {
                     <h2 className="text-[16px] font-semibold text-on-surface truncate">
                       {activeStaff?.name}
                     </h2>
-                    <p className="text-[12px] text-on-surface-variant truncate">
-                      {activeStaff?.role}
+                    <p className="text-[12px] font-semibold text-primary truncate">
+                      {currentRole?.name ?? activeStaff?.role}
+                      {activeStaff?.reportingDesignation
+                        ? ` · ${activeStaff.reportingDesignation}`
+                        : ''}
                     </p>
                     <p className="text-[12px] text-on-surface-variant tabular-nums">
                       {activeStaff?.phone} · {activeStaff?.email}
@@ -778,7 +881,45 @@ export function StaffMobileHomeView() {
                       : 'No locations assigned yet'}
                   </p>
                 </div>
+
+                {/* Role Permissions Summary */}
+                <div className="pt-3 border-t border-outline-variant flex flex-col gap-2">
+                  <p className="text-[12px] font-semibold text-on-surface-variant inline-flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                    Your Role Access
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    {PERMISSION_MODULES.map((mod) => {
+                      const row = effectivePermissions[mod.id];
+                      const allowed = PERMISSION_ACTIONS.filter((a) => row?.[a]);
+                      if (allowed.length === 0) return null;
+                      return (
+                        <div
+                          key={mod.id}
+                          className="flex items-center justify-between gap-2 text-[12px] bg-surface rounded-lg px-2.5 py-1.5 border border-outline-variant"
+                        >
+                          <span className="font-medium text-on-surface truncate">{mod.label}</span>
+                          <span className="text-[11px] font-semibold text-primary capitalize shrink-0">
+                            {allowed.join(' · ')}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </section>
+
+              {/* Management Console shortcut for staff with Dashboard/Staff/Roles/Settings read access */}
+              {isStaffUser && hasManagementAccess && (
+                <button
+                  type="button"
+                  onClick={() => setAppMode('admin')}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-95"
+                >
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                  Open Management Console
+                </button>
+              )}
 
               {/* Staff Switcher & Admin return — visible ONLY when Admin previews Staff Mobile View */}
               {!isStaffUser && (
@@ -860,11 +1001,11 @@ export function StaffMobileHomeView() {
         {/* Sticky Bottom Mobile Navigation */}
         <nav
           aria-label="Staff Mobile Navigation"
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-lowest border-t border-outline-variant px-4 py-2 grid grid-cols-4 gap-1"
+          className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-lowest border-t border-outline-variant px-4 py-2 grid ${navGridClass} gap-1`}
         >
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = staffTab === item.id;
+            const active = effectiveTab === item.id;
             return (
               <button
                 key={item.id}
@@ -881,7 +1022,343 @@ export function StaffMobileHomeView() {
             );
           })}
         </nav>
+
+        <AnimatePresence>
+          {canAddSchool && showAddSchoolModal && (
+            <AddSchoolModal
+              assignedZones={assignedZones}
+              defaultZoneId={
+                selectedZoneId !== 'all' && assignedZoneIds.has(selectedZoneId)
+                  ? selectedZoneId
+                  : assignedZones[0]?.id ?? ''
+              }
+              onClose={() => setShowAddSchoolModal(false)}
+              onSave={(payload, startVisitNow) => {
+                const res = addInstitution(payload);
+                if (!res.ok) return false;
+                setShowAddSchoolModal(false);
+                if (startVisitNow && res.institution) {
+                  handlePunchIn(res.institution.id);
+                }
+                return true;
+              }}
+            />
+          )}
+        </AnimatePresence>
       </div>
+    </div>
+  );
+}
+
+interface AddSchoolModalProps {
+  assignedZones: LocationZone[];
+  defaultZoneId: string;
+  onClose: () => void;
+  onSave: (
+    payload: {
+      name: string;
+      subtitle?: string;
+      locationId: string;
+      address: string;
+      contactPerson: string;
+      designation: string;
+      phone: string;
+      gstin?: string;
+      state?: string;
+    },
+    startVisitNow: boolean
+  ) => boolean;
+}
+
+function AddSchoolModal({
+  assignedZones,
+  defaultZoneId,
+  onClose,
+  onSave,
+}: AddSchoolModalProps) {
+  const initialZone = assignedZones.find((z) => z.id === defaultZoneId) ?? assignedZones[0];
+  const defaultState =
+    initialZone && /bengaluru|bangalore|karnataka/i.test(`${initialZone.name} ${initialZone.city}`)
+      ? 'Karnataka (Code: 29)'
+      : '';
+
+  const [locationId, setLocationId] = useState(initialZone?.id ?? '');
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [contactPerson, setContactPerson] = useState('');
+  const [designation, setDesignation] = useState('Principal');
+  const [phone, setPhone] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [state, setState] = useState(defaultState);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = (startVisitNow: boolean) => {
+    setError(null);
+    if (!locationId) {
+      setError('No location zone is assigned to your account yet. Contact Admin.');
+      return;
+    }
+    if (!name.trim()) {
+      setError('Please enter the school or institution name.');
+      return;
+    }
+    if (!address.trim()) {
+      setError('Please enter the school address or area.');
+      return;
+    }
+    if (!contactPerson.trim()) {
+      setError('Please enter Principal or contact person name.');
+      return;
+    }
+    if (!phone.trim()) {
+      setError('Please enter a contact mobile or phone number.');
+      return;
+    }
+
+    const ok = onSave(
+      {
+        name: name.trim(),
+        subtitle: 'Added by Field Rep',
+        locationId,
+        address: address.trim(),
+        contactPerson: contactPerson.trim(),
+        designation: designation.trim() || 'Principal',
+        phone: phone.trim(),
+        gstin: gstin.trim().toUpperCase() || undefined,
+        state: state.trim() || undefined,
+      },
+      startVisitNow
+    );
+    if (!ok) {
+      setError('A school with this name already exists in the selected zone.');
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-school-modal-title"
+    >
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-on-surface/40"
+      />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        transition={{ duration: 0.18 }}
+        className="relative z-10 w-full max-w-md max-h-[90dvh] bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl border border-outline-variant shadow-xl flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="shrink-0 px-4 py-3.5 border-b border-outline-variant flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2
+              id="add-school-modal-title"
+              className="text-[16px] font-semibold text-on-surface"
+            >
+              Add New School
+            </h2>
+            <p className="text-[12px] text-on-surface-variant">
+              Add an unlisted school in your assigned zone
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close add school dialog"
+            className="w-9 h-9 rounded-lg border border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 flex flex-col gap-3">
+          {assignedZones.length === 0 ? (
+            <div className="rounded-xl bg-warning-container border border-warning p-3.5 text-[13px] text-on-warning-container">
+              No locations are assigned to your profile yet. Please ask your Admin to assign a zone before adding a school.
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="rounded-lg bg-error-container border border-error/30 px-3 py-2 text-[12px] font-medium text-on-error-container">
+                  {error}
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="staff-school-zone"
+                  className="text-[12px] font-semibold text-on-surface-variant"
+                >
+                  Location Zone *
+                </label>
+                <select
+                  id="staff-school-zone"
+                  value={locationId}
+                  onChange={(e) => setLocationId(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                >
+                  {assignedZones.map((zone) => (
+                    <option key={zone.id} value={zone.id}>
+                      {zone.name} ({zone.zoneCode})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="staff-school-name"
+                  className="text-[12px] font-semibold text-on-surface-variant"
+                >
+                  School / Institution Name *
+                </label>
+                <input
+                  id="staff-school-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., National Public School"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="staff-school-address"
+                  className="text-[12px] font-semibold text-on-surface-variant"
+                >
+                  Address / Area *
+                </label>
+                <input
+                  id="staff-school-address"
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="e.g., Indiranagar 100ft Road, Bengaluru"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="staff-school-contact"
+                    className="text-[12px] font-semibold text-on-surface-variant"
+                  >
+                    Contact Person *
+                  </label>
+                  <input
+                    id="staff-school-contact"
+                    type="text"
+                    value={contactPerson}
+                    onChange={(e) => setContactPerson(e.target.value)}
+                    placeholder="Principal name"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="staff-school-desig"
+                    className="text-[12px] font-semibold text-on-surface-variant"
+                  >
+                    Designation
+                  </label>
+                  <input
+                    id="staff-school-desig"
+                    type="text"
+                    value={designation}
+                    onChange={(e) => setDesignation(e.target.value)}
+                    placeholder="Principal"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="staff-school-phone"
+                  className="text-[12px] font-semibold text-on-surface-variant"
+                >
+                  Phone / Mobile Number *
+                </label>
+                <input
+                  id="staff-school-phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="e.g., 9845012345"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="staff-school-gstin"
+                    className="text-[12px] font-semibold text-on-surface-variant"
+                  >
+                    GSTIN (Optional)
+                  </label>
+                  <input
+                    id="staff-school-gstin"
+                    type="text"
+                    value={gstin}
+                    onChange={(e) => setGstin(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest font-mono text-[13px] uppercase focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="staff-school-state"
+                    className="text-[12px] font-semibold text-on-surface-variant"
+                  >
+                    State (Optional)
+                  </label>
+                  <input
+                    id="staff-school-state"
+                    type="text"
+                    value={state}
+                    onChange={(e) => setState(e.target.value)}
+                    placeholder="e.g., Karnataka (Code: 29)"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="shrink-0 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-outline-variant bg-surface-container-lowest grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={assignedZones.length === 0}
+            onClick={() => submit(false)}
+            className="min-h-[42px] px-3 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface text-[13px] font-semibold hover:bg-surface-container-low disabled:opacity-40 cursor-pointer"
+          >
+            Add Only
+          </button>
+          <button
+            type="button"
+            disabled={assignedZones.length === 0}
+            onClick={() => submit(true)}
+            className="min-h-[42px] px-3 py-2 rounded-lg bg-emerald-accent text-on-emerald text-[13px] font-semibold hover:opacity-95 disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-1.5"
+          >
+            <LocateFixed className="w-4 h-4 shrink-0" />
+            <span>Save &amp; Visit</span>
+          </button>
+        </div>
+      </motion.div>
     </div>
   );
 }

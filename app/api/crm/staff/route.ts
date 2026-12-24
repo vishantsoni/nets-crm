@@ -4,9 +4,9 @@ import { getMysqlPool, hashStaffPassword, isMysqlConfigured } from '@/lib/mysql'
 import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { requireAuth } from '@/lib/auth';
 
-export const dynamic = 'force-dynamic';
+import { REPORTING_DESIGNATIONS } from '@/lib/types';
 
-const ROLE_VALUES = ['Field Sales Executive'] as const;
+export const dynamic = 'force-dynamic';
 
 const saveStaffSchema = z.object({
   id: z.string().min(1).max(64),
@@ -15,7 +15,10 @@ const saveStaffSchema = z.object({
   phone: z.string().trim().max(40),
   email: z.string().trim().email().max(190),
   password: z.string().max(128).optional(),
-  role: z.enum(ROLE_VALUES).default('Field Sales Executive'),
+  role: z.string().trim().min(1).max(80).default('Field Sales Executive'),
+  roleId: z.string().max(64).optional().nullable(),
+  reportingDesignation: z.enum(REPORTING_DESIGNATIONS).default('Executive'),
+  reportingManagerId: z.string().max(64).optional().nullable(),
   locationIds: z.array(z.string().max(64)).max(50),
   active: z.boolean(),
 });
@@ -49,14 +52,15 @@ export async function POST(req: Request) {
     await ensureMysqlSchema();
     const pool = getMysqlPool();
     const s = parsed.data;
+    const normalizedEmail = s.email.trim().toLowerCase();
     const hasNewPassword = Boolean(s.password && s.password.trim().length > 0);
     const passwordHash = hasNewPassword ? hashStaffPassword(s.password!.trim()) : null;
 
     if (passwordHash) {
       await pool.execute(
         `INSERT INTO staff
-          (id, name, initials, phone, email, password_hash, role, location_ids, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, name, initials, phone, email, password_hash, role, role_id, reporting_designation, reporting_manager_id, location_ids, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            name = VALUES(name),
            initials = VALUES(initials),
@@ -64,6 +68,9 @@ export async function POST(req: Request) {
            email = VALUES(email),
            password_hash = VALUES(password_hash),
            role = VALUES(role),
+           role_id = VALUES(role_id),
+           reporting_designation = VALUES(reporting_designation),
+           reporting_manager_id = VALUES(reporting_manager_id),
            location_ids = VALUES(location_ids),
            active = VALUES(active)`,
         [
@@ -71,39 +78,42 @@ export async function POST(req: Request) {
           s.name,
           s.initials,
           s.phone,
-          s.email,
+          normalizedEmail,
           passwordHash,
           s.role,
+          s.roleId ?? null,
+          s.reportingDesignation,
+          s.reportingManagerId ?? null,
           JSON.stringify(s.locationIds),
           s.active ? 1 : 0,
         ]
       );
     } else {
-      const defaultHash = hashStaffPassword('NetsField@2026');
-      await pool.execute(
-        `INSERT INTO staff
-          (id, name, initials, phone, email, password_hash, role, location_ids, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           name = VALUES(name),
-           initials = VALUES(initials),
-           phone = VALUES(phone),
-           email = VALUES(email),
-           role = VALUES(role),
-           location_ids = VALUES(location_ids),
-           active = VALUES(active)`,
+      const [updateResult] = await pool.execute(
+        `UPDATE staff
+         SET name = ?, initials = ?, phone = ?, email = ?, role = ?, role_id = ?, reporting_designation = ?, reporting_manager_id = ?, location_ids = ?, active = ?
+         WHERE id = ?`,
         [
-          s.id,
           s.name,
           s.initials,
           s.phone,
-          s.email,
-          defaultHash,
+          normalizedEmail,
           s.role,
+          s.roleId ?? null,
+          s.reportingDesignation,
+          s.reportingManagerId ?? null,
           JSON.stringify(s.locationIds),
           s.active ? 1 : 0,
+          s.id,
         ]
       );
+      const affected = (updateResult as { affectedRows?: number }).affectedRows ?? 0;
+      if (affected === 0) {
+        return NextResponse.json(
+          { error: 'Password is required when creating a new staff account.' },
+          { status: 400 }
+        );
+      }
     }
 
     return NextResponse.json({ ok: true, id: s.id });

@@ -4,6 +4,7 @@ import { getMysqlPool, isMysqlConfigured } from '@/lib/mysql';
 import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { bumpCounter } from '@/lib/mysql-repo';
 import { requireAuth } from '@/lib/auth';
+import { getStaffRbacContext } from '@/lib/rbac-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,14 +87,31 @@ export async function POST(req: Request) {
       auth.session.role === 'staff' ? auth.session.sub : (q.preparedByStaffId ?? null);
 
     if (auth.session.role === 'staff') {
+      const rbac = await getStaffRbacContext(pool, auth.session.sub);
+      if (!rbac) {
+        return NextResponse.json({ error: 'Active staff profile not found.' }, { status: 403 });
+      }
       const [existingRows] = await pool.execute(
         'SELECT prepared_by_staff_id FROM quotations WHERE id = ? LIMIT 1',
         [q.id]
       );
       const rows = existingRows as Array<{ prepared_by_staff_id: string | null }>;
-      if (rows.length > 0 && rows[0].prepared_by_staff_id && rows[0].prepared_by_staff_id !== auth.session.sub) {
+      if (rows.length > 0) {
+        if (!rbac.permissions.quotations.edit) {
+          return NextResponse.json(
+            { error: 'Permission denied: your role cannot edit quotations.' },
+            { status: 403 }
+          );
+        }
+        if (rows[0].prepared_by_staff_id && rows[0].prepared_by_staff_id !== auth.session.sub) {
+          return NextResponse.json(
+            { error: 'Forbidden: you can only edit your own quotations.' },
+            { status: 403 }
+          );
+        }
+      } else if (!rbac.permissions.quotations.add) {
         return NextResponse.json(
-          { error: 'Forbidden: you can only edit your own quotations.' },
+          { error: 'Permission denied: your role cannot create quotations.' },
           { status: 403 }
         );
       }
@@ -190,6 +208,13 @@ export async function PATCH(req: Request) {
     const { quotationId, orderNo, orderConfirmedAt, nextOrderNum } = parsed.data;
 
     if (auth.session.role === 'staff') {
+      const rbac = await getStaffRbacContext(pool, auth.session.sub);
+      if (!rbac || !rbac.permissions.quotations.edit) {
+        return NextResponse.json(
+          { error: 'Permission denied: your role cannot convert quotations to orders.' },
+          { status: 403 }
+        );
+      }
       const [existingRows] = await pool.execute(
         'SELECT prepared_by_staff_id FROM quotations WHERE id = ? LIMIT 1',
         [quotationId]

@@ -5,9 +5,13 @@ import {
   AdminView,
   AppMode,
   CompanySettings,
+  CustomRole,
   Institution,
   LocationZone,
+  PermissionAction,
+  PermissionModuleId,
   Quotation,
+  RolePermissions,
   StaffMember,
   StaffTab,
   StaffView,
@@ -15,19 +19,28 @@ import {
   VisitRecord,
 } from '@/lib/types';
 import {
+  createEmptyPermissions,
+  createFullPermissions,
+  hasAnyManagementAccess,
+  resolveStaffRole,
+} from '@/lib/permissions';
+import {
   DEFAULT_COMPANY_SETTINGS,
   INITIAL_INSTITUTIONS,
   INITIAL_LOCATIONS,
   INITIAL_QUOTATIONS,
+  INITIAL_ROLES,
   INITIAL_STAFF,
   INITIAL_VISITS,
 } from '@/lib/seed';
 import { formatDisplayDate, formatDisplayTimeNow, getInitials, getOffsetDateISO, getTodayISO } from '@/lib/format';
 import { AuthUser, useAuth } from './AuthContext';
 
-const STORAGE_KEY = 'nets_field_crm_state_v1';
+const STORAGE_KEY = 'nets_field_crm_state_v2';
+const LEGACY_STORAGE_KEY = 'nets_field_crm_state_v1';
 
 interface PersistedData {
+  roles: CustomRole[];
   staff: StaffMember[];
   locations: LocationZone[];
   institutions: Institution[];
@@ -66,6 +79,7 @@ interface CrmContextValue {
   setPreviewMode: (mode: 'quotation' | 'order') => void;
 
   // Data collections
+  roles: CustomRole[];
   staff: StaffMember[];
   locations: LocationZone[];
   institutions: Institution[];
@@ -73,12 +87,21 @@ interface CrmContextValue {
   quotations: Quotation[];
   companySettings: CompanySettings;
 
+  // Role-based access control
+  isAdminAuth: boolean;
+  currentRole: CustomRole | undefined;
+  effectivePermissions: RolePermissions;
+  hasManagementAccess: boolean;
+  can: (moduleId: PermissionModuleId, action?: PermissionAction) => boolean;
+
   // Toast
   toast: ToastMessage | null;
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
   dismissToast: () => void;
 
   // Actions
+  saveRole: (role: Omit<CustomRole, 'id'> & { id?: string }) => CustomRole;
+  deleteRole: (roleId: string) => { ok: boolean; error?: string };
   saveStaff: (member: Omit<StaffMember, 'id' | 'initials'> & { id?: string }) => void;
   toggleStaffActive: (staffId: string) => void;
   addLocation: (name: string, city: string, zoneCode: string) => LocationZone;
@@ -112,21 +135,23 @@ interface CrmContextValue {
   openQuotationPreview: (quotationId: string, mode?: 'quotation' | 'order') => void;
   updateCompanySettings: (next: Partial<CompanySettings>) => void;
   resetCompanySettings: () => void;
+  flushAllData: () => Promise<boolean>;
 }
 
 const CrmContext = createContext<CrmContextValue | null>(null);
 
 function getDefaultData(): PersistedData {
   return {
+    roles: INITIAL_ROLES,
     staff: INITIAL_STAFF,
     locations: INITIAL_LOCATIONS,
     institutions: INITIAL_INSTITUTIONS,
     visits: INITIAL_VISITS,
     quotations: INITIAL_QUOTATIONS,
     companySettings: DEFAULT_COMPANY_SETTINGS,
-    nextQuoteNum: 1006,
-    nextOrderNum: 8843,
-    nextVisitNum: 2050,
+    nextQuoteNum: 1001,
+    nextOrderNum: 1001,
+    nextVisitNum: 1001,
   };
 }
 
@@ -150,7 +175,7 @@ export function CrmProvider({
   const [staffView, setStaffView] = useState<StaffView>('home');
   const [staffTab, setStaffTab] = useState<StaffTab>('home');
   const [activeStaffId, setActiveStaffIdState] = useState<string>(
-    isStaffUser ? authUser.id : 'staff-ananya'
+    isStaffUser ? authUser.id : ''
   );
   const [activeInstitutionForVisit, setActiveInstitutionForVisit] = useState<{
     institutionId: string;
@@ -158,19 +183,56 @@ export function CrmProvider({
     punchLng: number;
     punchedAtLabel: string;
   } | null>(null);
-  const [activeQuotationId, setActiveQuotationId] = useState<string | null>('quote-1001');
+  const [activeQuotationId, setActiveQuotationId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<'quotation' | 'order'>('quotation');
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mysqlEnabledRef = useRef(false);
 
+  const currentStaffMember = useMemo(() => {
+    if (isStaffUser) {
+      return data.staff.find((s) => s.id === authUser.id);
+    }
+    return data.staff.find((s) => s.id === activeStaffId) ?? data.staff[0];
+  }, [isStaffUser, data.staff, authUser.id, activeStaffId]);
+
+  const currentRole = useMemo(
+    () => resolveStaffRole(data.roles, currentStaffMember),
+    [data.roles, currentStaffMember]
+  );
+
+  const effectivePermissions = useMemo<RolePermissions>(() => {
+    if (!isStaffUser && appMode === 'admin') {
+      return createFullPermissions();
+    }
+    if (!isStaffUser && appMode === 'staff') {
+      // Let Super Admin preview exactly what the selected staff member's role sees
+      return currentRole ? currentRole.permissions : createFullPermissions();
+    }
+    // Fail-closed for logged-in staff without a matching role
+    return currentRole ? currentRole.permissions : createEmptyPermissions();
+  }, [isStaffUser, appMode, currentRole]);
+
+  const can = useCallback(
+    (moduleId: PermissionModuleId, action: PermissionAction = 'read') => {
+      if (!isStaffUser && appMode === 'admin') return true;
+      return Boolean(effectivePermissions[moduleId]?.[action]);
+    },
+    [isStaffUser, appMode, effectivePermissions]
+  );
+
+  const hasManagementAccess = useMemo(() => {
+    if (!isStaffUser) return true;
+    return currentRole ? hasAnyManagementAccess(currentRole.permissions) : false;
+  }, [isStaffUser, currentRole]);
+
   const setAppMode = useCallback(
     (mode: AppMode) => {
-      if (isStaffUser && mode === 'admin') return;
+      if (isStaffUser && mode === 'admin' && !hasManagementAccess) return;
       setAppModeState(mode);
     },
-    [isStaffUser]
+    [isStaffUser, hasManagementAccess]
   );
 
   const setActiveStaffId = useCallback(
@@ -181,16 +243,30 @@ export function CrmProvider({
     [isStaffUser, authUser.id]
   );
 
+  const buildAuthHeaders = useCallback(
+    (includeJson = false): HeadersInit => {
+      const headers: Record<string, string> = {
+        'X-Requested-With': 'XMLHttpRequest',
+      };
+      if (includeJson) {
+        headers['Content-Type'] = 'application/json';
+      }
+      if (authToken) {
+        headers.Authorization = `Bearer ${authToken}`;
+      }
+      return headers;
+    },
+    [authToken]
+  );
+
   const syncApi = useCallback(
-    async (url: string, method: 'POST' | 'PATCH' | 'PUT', payload: unknown) => {
+    async (url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', payload: unknown) => {
       if (!mysqlEnabledRef.current) return;
       try {
         const res = await fetch(url, {
           method,
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${authToken}`,
-          },
+          credentials: 'include',
+          headers: buildAuthHeaders(true),
           body: JSON.stringify(payload),
         });
         if (res.status === 401) {
@@ -208,26 +284,36 @@ export function CrmProvider({
         });
       }
     },
-    [authToken, logout]
+    [buildAuthHeaders, logout]
   );
 
   const syncStaffAuthMemory = useCallback(
     async (payload: Record<string, unknown>) => {
       if (isStaffUser) return;
       try {
-        await fetch('/api/auth/staff-sync', {
+        const res = await fetch('/api/auth/staff-sync', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${authToken}`,
-          },
+          credentials: 'include',
+          headers: buildAuthHeaders(true),
           body: JSON.stringify(payload),
         });
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          setToast({
+            id: Date.now(),
+            text: errJson.error || 'Staff saved, but login credentials could not be synced.',
+            tone: 'warning',
+          });
+        }
       } catch {
-        // non-fatal preview helper sync
+        setToast({
+          id: Date.now(),
+          text: 'Staff saved locally — login sync server unreachable.',
+          tone: 'warning',
+        });
       }
     },
-    [authToken, isStaffUser]
+    [buildAuthHeaders, isStaffUser]
   );
 
   // Hydrate from MySQL API when configured; fall back to localStorage otherwise
@@ -237,7 +323,8 @@ export function CrmProvider({
       try {
         const res = await fetch('/api/crm/bootstrap', {
           cache: 'no-store',
-          headers: { Authorization: `Bearer ${authToken}` },
+          credentials: 'include',
+          headers: buildAuthHeaders(false),
         });
         if (res.status === 401) {
           if (!cancelled) logout();
@@ -254,6 +341,7 @@ export function CrmProvider({
             const incomingSettings = json.data.companySettings;
             setData({
               ...json.data,
+              roles: json.data.roles?.length ? json.data.roles : INITIAL_ROLES,
               companySettings: {
                 ...DEFAULT_COMPANY_SETTINGS,
                 ...incomingSettings,
@@ -277,11 +365,13 @@ export function CrmProvider({
 
       if (cancelled) return;
       try {
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<PersistedData>;
           if (parsed.staff && parsed.locations && parsed.institutions) {
             setData({
+              roles: parsed.roles?.length ? parsed.roles : INITIAL_ROLES,
               staff: parsed.staff,
               locations: parsed.locations,
               institutions: parsed.institutions,
@@ -299,9 +389,9 @@ export function CrmProvider({
                   ...(parsed.companySettings?.visitFieldRules ?? {}),
                 },
               },
-              nextQuoteNum: parsed.nextQuoteNum ?? 1006,
-              nextOrderNum: parsed.nextOrderNum ?? 8843,
-              nextVisitNum: parsed.nextVisitNum ?? 2050,
+              nextQuoteNum: parsed.nextQuoteNum ?? 1001,
+              nextOrderNum: parsed.nextOrderNum ?? 1001,
+              nextVisitNum: parsed.nextVisitNum ?? 1001,
             });
           }
         }
@@ -315,13 +405,18 @@ export function CrmProvider({
     return () => {
       cancelled = true;
     };
-  }, [authToken, logout]);
+  }, [buildAuthHeaders, logout]);
 
-  // Persist to localStorage after hydration (offline cache & unconfigured fallback)
+  // Persist to localStorage after hydration (offline cache & unconfigured fallback).
+  // Never store plaintext staff passwords in browser storage.
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const sanitized: PersistedData = {
+        ...data,
+        staff: data.staff.map((s) => ({ ...s, password: '' })),
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
     } catch {
       // storage quota exceeded or blocked
     }
@@ -340,22 +435,75 @@ export function CrmProvider({
     setToast(null);
   }, []);
 
+  const saveRole = useCallback(
+    (input: Omit<CustomRole, 'id'> & { id?: string }): CustomRole => {
+      const id = input.id || `role-${Date.now()}`;
+      const saved: CustomRole = {
+        ...input,
+        id,
+        name: input.name.trim(),
+        description: input.description.trim(),
+      };
+      setData((prev) => {
+        const exists = prev.roles.some((r) => r.id === id);
+        const nextRoles = exists
+          ? prev.roles.map((r) => (r.id === id ? saved : r))
+          : [...prev.roles, saved];
+        // Keep linked staff role names in sync when a role is renamed
+        const nextStaff = exists
+          ? prev.staff.map((s) => (s.roleId === id ? { ...s, role: saved.name } : s))
+          : prev.staff;
+        return { ...prev, roles: nextRoles, staff: nextStaff };
+      });
+      void syncApi('/api/crm/roles', 'POST', saved);
+      showToast(input.id ? `Updated role: ${saved.name}` : `Created role: ${saved.name}`);
+      return saved;
+    },
+    [showToast, syncApi]
+  );
+
+  const deleteRole = useCallback(
+    (roleId: string): { ok: boolean; error?: string } => {
+      const assignedCount = data.staff.filter((s) => s.roleId === roleId).length;
+      if (assignedCount > 0) {
+        const msg = `Cannot delete role — ${assignedCount} staff member${assignedCount === 1 ? ' is' : 's are'} assigned to it.`;
+        showToast(msg, 'warning');
+        return { ok: false, error: msg };
+      }
+      const target = data.roles.find((r) => r.id === roleId);
+      setData((prev) => ({
+        ...prev,
+        roles: prev.roles.filter((r) => r.id !== roleId),
+      }));
+      void syncApi('/api/crm/roles', 'DELETE', { id: roleId });
+      showToast(`Deleted role: ${target?.name ?? 'role'}`, 'info');
+      return { ok: true };
+    },
+    [data.roles, data.staff, showToast, syncApi]
+  );
+
   const saveStaff = useCallback(
     (member: Omit<StaffMember, 'id' | 'initials'> & { id?: string }) => {
       const initials = getInitials(member.name);
       const id = member.id || `staff-${Date.now()}`;
+      const cleanEmail = member.email.trim().toLowerCase();
+      const trimmedPassword = member.password?.trim() || undefined;
       setData((prev) => {
         if (member.id) {
           return {
             ...prev,
             staff: prev.staff.map((s) =>
-              s.id === member.id ? { ...s, ...member, initials } : s
+              s.id === member.id
+                ? { ...s, ...member, email: cleanEmail, password: '', initials }
+                : s
             ),
           };
         }
         const newStaff: StaffMember = {
           ...member,
           id,
+          email: cleanEmail,
+          password: '',
           initials,
           baselineAssigned: 0,
           baselineVisits: 0,
@@ -371,18 +519,21 @@ export function CrmProvider({
         name: member.name,
         initials,
         phone: member.phone,
-        email: member.email,
-        password: member.password,
+        email: cleanEmail,
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
         role: member.role,
+        roleId: member.roleId ?? null,
+        reportingDesignation: member.reportingDesignation ?? 'Executive',
+        reportingManagerId: member.reportingManagerId ?? null,
         locationIds: member.locationIds,
         active: member.active,
       });
       void syncStaffAuthMemory({
         action: 'upsert',
         id,
-        email: member.email,
+        email: cleanEmail,
         name: member.name,
-        password: member.password,
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
         active: member.active,
       });
       showToast(member.id ? `Updated staff profile for ${member.name}` : `Added ${member.name} to Staff List`);
@@ -543,7 +694,7 @@ export function CrmProvider({
       const target = data.institutions.find((i) => i.id === institutionId);
       if (!target) return;
       const closing = target.status === 'Open';
-      const closedByStaffId = closing ? (staffId || 'staff-ananya') : null;
+      const closedByStaffId = closing ? (staffId || authUser.id) : null;
       const closedAt = closing ? getTodayISO() : null;
 
       setData((prev) => ({
@@ -579,7 +730,7 @@ export function CrmProvider({
         'info'
       );
     },
-    [data.institutions, showToast, syncApi]
+    [authUser.id, data.institutions, showToast, syncApi]
   );
 
   const startPunchInVisit = useCallback(
@@ -862,6 +1013,54 @@ export function CrmProvider({
     showToast('Restored default company & quotation settings', 'info');
   }, [showToast, syncApi]);
 
+  const flushAllData = useCallback(async (): Promise<boolean> => {
+    if (isStaffUser) return false;
+    try {
+      const res = await fetch('/api/crm/reset', {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildAuthHeaders(false),
+      });
+      if (res.status === 401) {
+        logout();
+        return false;
+      }
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        showToast(errJson.error || 'Could not flush server data.', 'error');
+        return false;
+      }
+    } catch {
+      showToast('Could not reach server to flush data.', 'error');
+      return false;
+    }
+
+    try {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+
+    setActiveStaffIdState('');
+    setActiveQuotationId(null);
+    setActiveInstitutionForVisit(null);
+    setData((prev) => ({
+      roles: prev.roles.length > 0 ? prev.roles : INITIAL_ROLES,
+      staff: [],
+      locations: INITIAL_LOCATIONS,
+      institutions: [],
+      visits: [],
+      quotations: [],
+      companySettings: prev.companySettings,
+      nextQuoteNum: 1001,
+      nextOrderNum: 1001,
+      nextVisitNum: 1001,
+    }));
+    showToast('All data flushed. Only Bengaluru East location remains.');
+    return true;
+  }, [buildAuthHeaders, isStaffUser, logout, showToast]);
+
   const value = useMemo<CrmContextValue>(
     () => ({
       hydrated,
@@ -880,15 +1079,23 @@ export function CrmProvider({
       setActiveQuotationId,
       previewMode,
       setPreviewMode,
+      roles: data.roles,
       staff: data.staff,
       locations: data.locations,
       institutions: data.institutions,
       visits: data.visits,
       quotations: data.quotations,
       companySettings: data.companySettings,
+      isAdminAuth: !isStaffUser,
+      currentRole,
+      effectivePermissions,
+      hasManagementAccess,
+      can,
       toast,
       showToast,
       dismissToast,
+      saveRole,
+      deleteRole,
       saveStaff,
       toggleStaffActive,
       addLocation,
@@ -906,6 +1113,7 @@ export function CrmProvider({
       openQuotationPreview,
       updateCompanySettings,
       resetCompanySettings,
+      flushAllData,
     }),
     [
       hydrated,
@@ -920,9 +1128,16 @@ export function CrmProvider({
       activeQuotationId,
       previewMode,
       data,
+      isStaffUser,
+      currentRole,
+      effectivePermissions,
+      hasManagementAccess,
+      can,
       toast,
       showToast,
       dismissToast,
+      saveRole,
+      deleteRole,
       saveStaff,
       toggleStaffActive,
       addLocation,
@@ -940,6 +1155,7 @@ export function CrmProvider({
       openQuotationPreview,
       updateCompanySettings,
       resetCompanySettings,
+      flushAllData,
     ]
   );
 

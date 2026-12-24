@@ -23,28 +23,10 @@ interface ParsedRow {
 
 const DEFAULT_SAMPLE_ROWS: ParsedRow[] = [
   {
-    name: 'Dewan Public School',
-    address: '220 West End Road, Meerut',
-    contactPerson: 'Dr. Alok Verma',
-    phone: '+91 98370 14210',
-  },
-  {
-    name: 'Translam Academy International',
-    address: 'Mawana Road, Rajpura, Meerut',
-    contactPerson: 'Mr. Dheeraj Arya',
-    phone: '+91 94127 81203',
-  },
-  {
-    name: 'Gargi Girls School',
-    address: 'Ganga Nagar Extension, Meerut',
-    contactPerson: 'Mrs. Anupama Sharma',
-    phone: '+91 98372 44012',
-  },
-  {
-    name: 'Bijnor Public School',
-    address: 'Meerut-Pauri Highway, Meerut',
-    contactPerson: 'Dr. R.S. Chaudhary',
-    phone: '+91 97601 33418',
+    name: 'Example Public School',
+    address: 'Indiranagar, Bengaluru East',
+    contactPerson: 'Principal Name',
+    phone: '+91 98000 00001',
   },
 ];
 
@@ -202,8 +184,7 @@ export function ImportExcelModal({
       'nets_schools_import_template.csv',
       ['School_Name', 'Full_Address', 'Contact_Person', 'Mobile_No', 'Designation'],
       [
-        ['Translam Academy International', 'Mawana Road, Meerut', 'Mr. Dheeraj Arya', '+91 94127 81203', 'Principal'],
-        ['Gargi Girls School', 'Ganga Nagar, Meerut', 'Mrs. Anupama Sharma', '+91 98372 44012', 'Director'],
+        ['Example Public School', 'Indiranagar, Bengaluru East', 'Principal Name', '+91 98000 00001', 'Principal'],
       ]
     );
     showToast('Downloaded sample CSV template');

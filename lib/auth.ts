@@ -37,6 +37,8 @@ declare global {
 }
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const TOKEN_TTL_SECONDS = 24 * 60 * 60;
+export const SESSION_COOKIE_NAME = 'nets_session';
 const DEFAULT_ADMIN_EMAIL = 'admin@netsfield.in';
 
 function getSessionSecret(): string {
@@ -143,15 +145,79 @@ export function getBearerToken(req: Request): string | null {
   return match ? match[1].trim() : null;
 }
 
+export function getCookieToken(req: Request): string | null {
+  const cookieHeader = req.headers.get('cookie');
+  if (!cookieHeader) return null;
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = part.slice(0, eqIdx).trim();
+    if (key === SESSION_COOKIE_NAME) {
+      const value = part.slice(eqIdx + 1).trim();
+      if (!value) return null;
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+  }
+  return null;
+}
+
+export function attachSessionCookie(res: NextResponse, token: string): void {
+  const cookieValue = `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${TOKEN_TTL_SECONDS}`;
+  res.headers.append('Set-Cookie', cookieValue);
+}
+
+export function clearSessionCookie(res: NextResponse): void {
+  const cookieValue = `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`;
+  res.headers.append('Set-Cookie', cookieValue);
+}
+
+export function isSafeCookieMutationRequest(req: Request): boolean {
+  const method = req.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return true;
+  }
+  // Custom header forces CORS preflight cross-origin and cannot be sent by HTML forms.
+  if (req.headers.get('x-requested-with')) {
+    return true;
+  }
+  const origin = req.headers.get('origin');
+  const expectedHost = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  if (origin && expectedHost) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      return originHost === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 export function requireAuth(
   req: Request,
   allowedRoles?: AuthRole[]
 ): { ok: true; session: AuthSession } | { ok: false; response: NextResponse } {
-  const token = getBearerToken(req);
+  const bearerToken = getBearerToken(req);
+  const cookieToken = bearerToken ? null : getCookieToken(req);
+  const token = bearerToken || cookieToken;
   if (!token) {
     return {
       ok: false,
       response: NextResponse.json({ error: 'Authentication required.' }, { status: 401 }),
+    };
+  }
+  if (!bearerToken && cookieToken && !isSafeCookieMutationRequest(req)) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: 'Forbidden: invalid request origin.' }, { status: 403 }),
     };
   }
   const session = verifyAuthToken(token);
@@ -214,14 +280,17 @@ export function upsertMemoryStaffCred(params: {
   name: string;
   password?: string;
   active: boolean;
-}) {
+}): { ok: true } | { ok: false; reason: 'password_required' } {
   const map = getMemoryStaffCreds();
   const existing = map.get(params.id);
   const cleanEmail = params.email.trim().toLowerCase();
   const hasNewPassword = Boolean(params.password && params.password.trim().length > 0);
+  if (!existing && !hasNewPassword) {
+    return { ok: false, reason: 'password_required' };
+  }
   const passwordHash = hasNewPassword
     ? hashPassword(params.password!.trim())
-    : existing?.passwordHash ?? hashPassword('NetsField@2026');
+    : existing!.passwordHash;
 
   map.set(params.id, {
     id: params.id,
@@ -230,6 +299,7 @@ export function upsertMemoryStaffCred(params: {
     passwordHash,
     active: params.active,
   });
+  return { ok: true };
 }
 
 export function setMemoryStaffActive(id: string, active: boolean) {
@@ -238,6 +308,10 @@ export function setMemoryStaffActive(id: string, active: boolean) {
   if (existing) {
     map.set(id, { ...existing, active });
   }
+}
+
+export function clearMemoryStaffCreds() {
+  globalThis.__netsMemoryStaffCreds = new Map<string, StoredCredential>();
 }
 
 export async function getAdminConfigStatus(): Promise<{
@@ -390,7 +464,8 @@ export async function verifyAdminLogin(email: string, password: string): Promise
         email: storedEmail,
         name: 'Admin',
       };
-    } catch {
+    } catch (err) {
+      console.error('Admin login DB error:', err instanceof Error ? err.message : 'Unknown error');
       return null;
     }
   }
@@ -434,7 +509,8 @@ export async function verifyStaffLogin(email: string, password: string): Promise
         email: String(row.email).trim().toLowerCase(),
         name: String(row.name),
       };
-    } catch {
+    } catch (err) {
+      console.error('Staff login DB error:', err instanceof Error ? err.message : 'Unknown error');
       return null;
     }
   }

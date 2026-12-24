@@ -4,6 +4,7 @@ import {
   INITIAL_INSTITUTIONS,
   INITIAL_LOCATIONS,
   INITIAL_QUOTATIONS,
+  INITIAL_ROLES,
   INITIAL_STAFF,
   INITIAL_VISITS,
 } from './seed';
@@ -18,6 +19,17 @@ const SCHEMA_STATEMENTS = [
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+  `CREATE TABLE IF NOT EXISTS roles (
+    id VARCHAR(64) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    description VARCHAR(300) NOT NULL DEFAULT '',
+    default_designation VARCHAR(60) NOT NULL DEFAULT 'Executive',
+    is_system TINYINT(1) NOT NULL DEFAULT 0,
+    permissions JSON NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_roles_name (name)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
   `CREATE TABLE IF NOT EXISTS staff (
     id VARCHAR(64) PRIMARY KEY,
     name VARCHAR(160) NOT NULL,
@@ -26,6 +38,9 @@ const SCHEMA_STATEMENTS = [
     email VARCHAR(190) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(80) NOT NULL,
+    role_id VARCHAR(64) NULL,
+    reporting_designation VARCHAR(60) NULL,
+    reporting_manager_id VARCHAR(64) NULL,
     location_ids JSON NOT NULL,
     active TINYINT(1) NOT NULL DEFAULT 1,
     baseline_assigned INT NOT NULL DEFAULT 0,
@@ -169,6 +184,24 @@ async function seedIfEmpty(pool: Pool) {
       await pool.execute(
         'INSERT IGNORE INTO locations (id, name, city, zone_code) VALUES (?, ?, ?, ?)',
         [loc.id, loc.name, loc.city, loc.zoneCode]
+      );
+    }
+  }
+
+  const [roleCountRows] = await pool.execute<RowDataPacket[]>('SELECT COUNT(*) AS cnt FROM roles');
+  if (Number(roleCountRows[0]?.cnt ?? 0) === 0) {
+    for (const r of INITIAL_ROLES) {
+      await pool.execute(
+        `INSERT IGNORE INTO roles (id, name, description, default_designation, is_system, permissions)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          r.id,
+          r.name,
+          r.description,
+          r.defaultDesignation,
+          r.isSystem ? 1 : 0,
+          JSON.stringify(r.permissions),
+        ]
       );
     }
   }
@@ -342,9 +375,9 @@ async function seedIfEmpty(pool: Pool) {
   }
 
   const defaultCounters: Array<[string, number]> = [
-    ['nextQuoteNum', 1006],
-    ['nextOrderNum', 8843],
-    ['nextVisitNum', 2050],
+    ['nextQuoteNum', 1001],
+    ['nextOrderNum', 1001],
+    ['nextVisitNum', 1001],
   ];
   for (const [name, value] of defaultCounters) {
     await pool.execute(
@@ -356,6 +389,9 @@ async function seedIfEmpty(pool: Pool) {
 
 async function ensureColumnsExist(pool: Pool) {
   const migrations: Array<{ table: string; column: string; ddl: string }> = [
+    { table: 'staff', column: 'role_id', ddl: 'VARCHAR(64) NULL' },
+    { table: 'staff', column: 'reporting_designation', ddl: 'VARCHAR(60) NULL' },
+    { table: 'staff', column: 'reporting_manager_id', ddl: 'VARCHAR(64) NULL' },
     { table: 'institutions', column: 'principal_name', ddl: 'VARCHAR(160) NULL' },
     { table: 'institutions', column: 'principal_mobile', ddl: 'VARCHAR(40) NULL' },
     { table: 'institutions', column: 'hods', ddl: 'JSON NULL' },

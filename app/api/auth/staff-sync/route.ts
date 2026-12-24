@@ -38,7 +38,13 @@ export async function POST(req: Request) {
   }
 
   if (parsed.data.action === 'upsert') {
-    upsertMemoryStaffCred(parsed.data);
+    const syncRes = upsertMemoryStaffCred(parsed.data);
+    if (!syncRes.ok) {
+      return NextResponse.json(
+        { error: 'Password is required when creating a new staff account.' },
+        { status: 400 }
+      );
+    }
   } else {
     setMemoryStaffActive(parsed.data.id, parsed.data.active);
   }
