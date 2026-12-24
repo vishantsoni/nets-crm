@@ -36,8 +36,29 @@ import {
 import { formatDisplayDate, formatDisplayTimeNow, getInitials, getOffsetDateISO, getTodayISO } from '@/lib/format';
 import { AuthUser, useAuth } from './AuthContext';
 
-const STORAGE_KEY = 'nets_field_crm_state_v2';
-const LEGACY_STORAGE_KEY = 'nets_field_crm_state_v1';
+const STORAGE_KEY = 'nets_field_crm_state_v3';
+const LEGACY_STORAGE_KEYS = ['nets_field_crm_state_v1', 'nets_field_crm_state_v2'];
+
+function clearAllCrmLocalStorage() {
+  try {
+    for (const key of LEGACY_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearLegacyCrmLocalStorage() {
+  try {
+    for (const key of LEGACY_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface PersistedData {
   roles: CustomRole[];
@@ -53,8 +74,10 @@ interface PersistedData {
 }
 
 interface CrmContextValue {
-  // Hydration flag
+  // Hydration & database error state
   hydrated: boolean;
+  dbError: string | null;
+  retryDbConnect: () => void;
 
   // Navigation State
   appMode: AppMode;
@@ -169,6 +192,13 @@ export function CrmProvider({
 
   const [data, setData] = useState<PersistedData>(getDefaultData);
   const [hydrated, setHydrated] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
+  const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
+
+  const retryDbConnect = useCallback(() => {
+    setDbError(null);
+    setBootstrapAttempt((n) => n + 1);
+  }, []);
 
   const [appMode, setAppModeState] = useState<AppMode>(isStaffUser ? 'staff' : 'admin');
   const [adminView, setAdminView] = useState<AdminView>('dashboard');
@@ -189,6 +219,7 @@ export function CrmProvider({
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mysqlEnabledRef = useRef(false);
+  const storageModeRef = useRef<'loading' | 'mysql' | 'mysql-error' | 'local'>('loading');
 
   const currentStaffMember = useMemo(() => {
     if (isStaffUser) {
@@ -316,56 +347,124 @@ export function CrmProvider({
     [buildAuthHeaders, isStaffUser]
   );
 
-  // Hydrate from MySQL API when configured; fall back to localStorage otherwise
+  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'success') => {
+    setToast({ id: Date.now(), text, tone });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3200);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast(null);
+  }, []);
+
+  // Hydrate strictly from MySQL when configured.
+  // Only fall back to localStorage when the server explicitly reports MySQL is unconfigured.
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
+      // Always purge old cached snapshots that caused ghost data after DB flushes
+      clearLegacyCrmLocalStorage();
+
+      let bootstrapRes: Response;
       try {
-        const res = await fetch('/api/crm/bootstrap', {
+        bootstrapRes = await fetch('/api/crm/bootstrap', {
           cache: 'no-store',
           credentials: 'include',
           headers: buildAuthHeaders(false),
         });
-        if (res.status === 401) {
-          if (!cancelled) logout();
-          return;
-        }
-        if (res.ok) {
-          const json = (await res.json()) as {
-            configured?: boolean;
-            connected?: boolean;
-            data?: PersistedData;
-          };
-          if (!cancelled && json.connected && json.data) {
-            mysqlEnabledRef.current = true;
-            const incomingSettings = json.data.companySettings;
-            setData({
-              ...json.data,
-              roles: json.data.roles?.length ? json.data.roles : INITIAL_ROLES,
-              companySettings: {
-                ...DEFAULT_COMPANY_SETTINGS,
-                ...incomingSettings,
-                studentStreams:
-                  incomingSettings?.studentStreams?.length
-                    ? incomingSettings.studentStreams
-                    : DEFAULT_COMPANY_SETTINGS.studentStreams,
-                visitFieldRules: {
-                  ...DEFAULT_COMPANY_SETTINGS.visitFieldRules,
-                  ...(incomingSettings?.visitFieldRules ?? {}),
-                },
-              },
-            });
-            setHydrated(true);
-            return;
-          }
-        }
       } catch {
-        // Fallback to localStorage below
+        if (!cancelled) {
+          storageModeRef.current = 'mysql-error';
+          mysqlEnabledRef.current = false;
+          setDbError('Could not reach the server to load database records.');
+          setData((prev) => ({
+            ...prev,
+            roles: [],
+            staff: [],
+            locations: [],
+            institutions: [],
+            visits: [],
+            quotations: [],
+          }));
+          setHydrated(true);
+        }
+        return;
       }
 
+      if (bootstrapRes.status === 401) {
+        if (!cancelled) logout();
+        return;
+      }
+
+      const json = (await bootstrapRes.json().catch(() => ({}))) as {
+        configured?: boolean;
+        connected?: boolean;
+        code?: string;
+        error?: string;
+        data?: PersistedData;
+      };
+
       if (cancelled) return;
+
+      if (bootstrapRes.ok && json.connected && json.data) {
+        mysqlEnabledRef.current = true;
+        storageModeRef.current = 'mysql';
+        setDbError(null);
+        clearAllCrmLocalStorage();
+        const incomingSettings = json.data.companySettings;
+        setData({
+          ...json.data,
+          roles: Array.isArray(json.data.roles) ? json.data.roles : [],
+          staff: Array.isArray(json.data.staff) ? json.data.staff : [],
+          locations: Array.isArray(json.data.locations) ? json.data.locations : [],
+          institutions: Array.isArray(json.data.institutions) ? json.data.institutions : [],
+          visits: Array.isArray(json.data.visits) ? json.data.visits : [],
+          quotations: Array.isArray(json.data.quotations) ? json.data.quotations : [],
+          companySettings: {
+            ...DEFAULT_COMPANY_SETTINGS,
+            ...incomingSettings,
+            studentStreams:
+              incomingSettings?.studentStreams?.length
+                ? incomingSettings.studentStreams
+                : DEFAULT_COMPANY_SETTINGS.studentStreams,
+            visitFieldRules: {
+              ...DEFAULT_COMPANY_SETTINGS.visitFieldRules,
+              ...(incomingSettings?.visitFieldRules ?? {}),
+            },
+          },
+        });
+        setHydrated(true);
+        return;
+      }
+
+      // If MySQL IS configured on the server but unreachable/errored, never show stale localStorage or default rows
+      if (json.configured !== false) {
+        mysqlEnabledRef.current = false;
+        storageModeRef.current = 'mysql-error';
+        const errMsg = json.error || 'Database connection failed. Not showing cached data.';
+        setDbError(errMsg);
+        setData((prev) => ({
+          ...prev,
+          roles: [],
+          staff: [],
+          locations: [],
+          institutions: [],
+          visits: [],
+          quotations: [],
+        }));
+        setHydrated(true);
+        showToast(errMsg, 'warning');
+        return;
+      }
+
+      // MySQL env vars are explicitly NOT configured — use clean browser storage
+      mysqlEnabledRef.current = false;
+      storageModeRef.current = 'local';
+      setDbError(null);
       try {
-        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<PersistedData>;
@@ -398,19 +497,22 @@ export function CrmProvider({
       } catch {
         // ignore corrupted storage
       } finally {
-        if (!cancelled) setHydrated(true);
+        if (!cancelled) {
+          setHydrated(true);
+          showToast('MySQL is not connected — using browser-only temporary storage.', 'warning');
+        }
       }
     }
     void hydrate();
     return () => {
       cancelled = true;
     };
-  }, [buildAuthHeaders, logout]);
+  }, [buildAuthHeaders, logout, showToast, bootstrapAttempt]);
 
-  // Persist to localStorage after hydration (offline cache & unconfigured fallback).
-  // Never store plaintext staff passwords in browser storage.
+  // Persist to localStorage ONLY when MySQL is explicitly unconfigured.
+  // Never cache database records or plaintext staff passwords in browser storage.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || storageModeRef.current !== 'local') return;
     try {
       const sanitized: PersistedData = {
         ...data,
@@ -421,19 +523,6 @@ export function CrmProvider({
       // storage quota exceeded or blocked
     }
   }, [data, hydrated]);
-
-  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'success') => {
-    setToast({ id: Date.now(), text, tone });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 3200);
-  }, []);
-
-  const dismissToast = useCallback(() => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast(null);
-  }, []);
 
   const saveRole = useCallback(
     (input: Omit<CustomRole, 'id'> & { id?: string }): CustomRole => {
@@ -1035,12 +1124,7 @@ export function CrmProvider({
       return false;
     }
 
-    try {
-      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
+    clearAllCrmLocalStorage();
 
     setActiveStaffIdState('');
     setActiveQuotationId(null);
@@ -1064,6 +1148,8 @@ export function CrmProvider({
   const value = useMemo<CrmContextValue>(
     () => ({
       hydrated,
+      dbError,
+      retryDbConnect,
       appMode,
       setAppMode,
       adminView,
@@ -1117,6 +1203,8 @@ export function CrmProvider({
     }),
     [
       hydrated,
+      dbError,
+      retryDbConnect,
       appMode,
       setAppMode,
       adminView,

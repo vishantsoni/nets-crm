@@ -15,7 +15,7 @@ import {
   VisitFieldRules,
   VisitRecord,
 } from './types';
-import { DEFAULT_COMPANY_SETTINGS, INITIAL_ROLES } from './seed';
+import { DEFAULT_COMPANY_SETTINGS } from './seed';
 import { getMysqlPool, parseJsonArray, parseJsonObject } from './mysql';
 import { normalizeRolePermissions } from './permissions';
 
@@ -86,19 +86,16 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
     zoneCode: String(r.zone_code),
   }));
 
-  const roles: CustomRole[] =
-    roleRows.length > 0
-      ? roleRows.map((r) => ({
-          id: String(r.id),
-          name: String(r.name),
-          description: String(r.description ?? ''),
-          defaultDesignation: (String(r.default_designation || 'Executive') as ReportingDesignation),
-          isSystem: Boolean(r.is_system),
-          permissions: normalizeRolePermissions(
-            parseJsonObject<Partial<RolePermissions>>(r.permissions, {})
-          ),
-        }))
-      : INITIAL_ROLES;
+  const roles: CustomRole[] = roleRows.map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    description: String(r.description ?? ''),
+    defaultDesignation: String(r.default_designation || 'Executive') as ReportingDesignation,
+    isSystem: Boolean(r.is_system),
+    permissions: normalizeRolePermissions(
+      parseJsonObject<Partial<RolePermissions>>(r.permissions, {})
+    ),
+  }));
 
   const staff: StaffMember[] = staffRows.map((r) => ({
     id: String(r.id),

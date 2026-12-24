@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getMysqlPool, isMysqlConfigured } from '@/lib/mysql';
+import { describeMysqlError, getMysqlPool, isMysqlConfigured } from '@/lib/mysql';
 import { ensureMysqlSchema } from '@/lib/mysql-schema';
 import { loadAllCrmData } from '@/lib/mysql-repo';
 import { requireAuth } from '@/lib/auth';
@@ -58,9 +58,10 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ configured: true, connected: true, data: payload });
   } catch (err) {
-    console.error('MySQL bootstrap error:', err instanceof Error ? err.message : 'Unknown error');
+    const info = describeMysqlError(err);
+    console.error(`MySQL bootstrap error [${info.code}]:`, err instanceof Error ? err.message : 'Unknown error');
     return NextResponse.json(
-      { configured: true, connected: false, error: 'Could not connect to MySQL database.' },
+      { configured: true, connected: false, code: info.code, error: info.message },
       { status: 502 }
     );
   }

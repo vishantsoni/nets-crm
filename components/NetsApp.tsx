@@ -118,6 +118,29 @@ function ActiveWorkspace() {
   );
 }
 
+function DbErrorBanner() {
+  const { dbError, retryDbConnect } = useCrm();
+  if (!dbError) return null;
+  return (
+    <div
+      role="alert"
+      className="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[min(94vw,640px)] rounded-xl border border-error/40 bg-error-container text-on-error-container shadow-lg px-4 py-3 flex items-center justify-between gap-3"
+    >
+      <div className="min-w-0 text-[13px] leading-snug">
+        <strong className="font-semibold">Database Error: </strong>
+        <span>{dbError}</span>
+      </div>
+      <button
+        type="button"
+        onClick={retryDbConnect}
+        className="shrink-0 px-3 py-1.5 rounded-lg bg-error text-on-error text-[12px] font-semibold hover:opacity-95 cursor-pointer"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 function AuthGate() {
   const { token, user, loadingSession } = useAuth();
 
@@ -136,6 +159,7 @@ function AuthGate() {
 
   return (
     <CrmProvider key={`${user.role}-${user.id}`} authToken={token ?? ''} authUser={user}>
+      <DbErrorBanner />
       <ActiveWorkspace />
       <ToastNotification />
     </CrmProvider>
