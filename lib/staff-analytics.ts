@@ -126,6 +126,7 @@ export function computeStaffAnalytics(params: {
   });
 
   const filteredQuotesByPeriod = quotations.filter((qt) => {
+    if (qt.deletedAt) return false;
     if (!isDateInPeriod(qt.date, period, todayISO)) return false;
     if (zoneId !== 'all') {
       const inst = qt.institutionId ? instMap.get(qt.institutionId) : undefined;
@@ -168,9 +169,16 @@ export function computeStaffAnalytics(params: {
       const gpsCompliancePct =
         memberVisits.length > 0 ? Math.round((gpsVerifiedCount / memberVisits.length) * 100) : 100;
 
-      const followupsTomorrow = visits.filter((v) => {
-        if (v.staffId !== member.id) return false;
-        if (zoneId !== 'all' && v.locationId !== zoneId) return false;
+      const latestByInst = new Map<string, VisitRecord>();
+      for (const v of visits) {
+        if (v.staffId !== member.id) continue;
+        if (zoneId !== 'all' && v.locationId !== zoneId) continue;
+        const prev = latestByInst.get(v.institutionId);
+        if (!prev || v.date > prev.date || (v.date === prev.date && v.id > prev.id)) {
+          latestByInst.set(v.institutionId, v);
+        }
+      }
+      const followupsTomorrow = Array.from(latestByInst.values()).filter((v) => {
         const inst = instMap.get(v.institutionId);
         return v.nextVisitDate === tomorrowISO && inst?.status === 'Open';
       }).length;

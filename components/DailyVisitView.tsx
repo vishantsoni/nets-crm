@@ -42,12 +42,14 @@ export function DailyVisitView() {
     setStaffView,
     saveVisit,
     closeLeadFromVisit,
+    openPostOrderModal,
     createQuotationFromContext,
     showToast,
     can,
+    isAdminAuth,
   } = useCrm();
   const canAddVisit = can('visits', 'add');
-  const canCloseLead = can('locations', 'edit') || can('visits', 'add');
+  const canCloseLead = isAdminAuth || can('locations', 'edit') || can('visits', 'add');
   const canAddQuote = can('quotations', 'add');
 
   const rules = companySettings.visitFieldRules ?? {
@@ -316,6 +318,10 @@ export function DailyVisitView() {
       errors['streams'] = 'Enter student count for at least one stream';
     }
 
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nextVisitDate)) {
+      errors['next-visit-date'] = 'Next Visit Plan Date is mandatory';
+    }
+
     setValidationErrors(errors);
     const firstKey = Object.keys(errors)[0];
     if (firstKey) {
@@ -441,7 +447,17 @@ export function DailyVisitView() {
 
   const handleSaveVisit = () => {
     if (!validateRequiredFields()) return;
-    persistVisitRecord();
+    const saved = persistVisitRecord();
+    if (orderStatus === 'order_confirmed' && institution && activeStaff && saved) {
+      openPostOrderModal({
+        institutionId: institution.id,
+        schoolName: institution.name,
+        staffId: activeStaff.id,
+        visitId: saved.id,
+        onDone: () => setStaffView('home'),
+      });
+      return;
+    }
     setStaffView('home');
   };
 
@@ -1067,19 +1083,37 @@ export function DailyVisitView() {
 
             <div className="flex flex-col gap-1">
               <label htmlFor="next-visit-date" className="text-[12px] font-semibold text-on-surface">
-                Next Visit Plan Date
+                Next Visit Plan Date <span className="text-error">*</span>
               </label>
               <input
                 id="next-visit-date"
                 type="date"
+                required
                 value={nextVisitDate}
-                onChange={(e) => setNextVisitDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-[14px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                onChange={(e) => {
+                  setNextVisitDate(e.target.value);
+                  if (validationErrors['next-visit-date']) {
+                    setValidationErrors((prev) => {
+                      const next = { ...prev };
+                      delete next['next-visit-date'];
+                      return next;
+                    });
+                  }
+                }}
+                className={`w-full px-3 py-2 rounded-lg border bg-surface-container-lowest text-[14px] text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${
+                  validationErrors['next-visit-date'] ? 'border-error' : 'border-outline-variant'
+                }`}
               />
-              <p className="text-[12px] text-on-warning-container flex items-center gap-1 mt-0.5">
-                <BellRing className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
-                Alert triggers 1 day prior
-              </p>
+              {validationErrors['next-visit-date'] ? (
+                <p className="text-[11px] font-medium text-error mt-0.5">
+                  {validationErrors['next-visit-date']}
+                </p>
+              ) : (
+                <p className="text-[12px] text-on-warning-container flex items-center gap-1 mt-0.5">
+                  <BellRing className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
+                  Mandatory · Alert triggers 1 day prior
+                </p>
+              )}
             </div>
 
             <fieldset className="flex flex-col gap-1.5 pt-1">
@@ -1109,7 +1143,12 @@ export function DailyVisitView() {
                         name="order-status"
                         value={opt.value}
                         checked={selected}
-                        onChange={() => setOrderStatus(opt.value)}
+                        onChange={() => {
+                          setOrderStatus(opt.value);
+                          if (!nextVisitDate) {
+                            setNextVisitDate(getOffsetDateISO(1));
+                          }
+                        }}
                         className="sr-only"
                       />
                       <span>{opt.label}</span>

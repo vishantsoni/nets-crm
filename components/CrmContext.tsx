@@ -8,6 +8,7 @@ import {
   CustomRole,
   Institution,
   LocationZone,
+  OrderFulfillmentStage,
   PermissionAction,
   PermissionModuleId,
   Quotation,
@@ -147,6 +148,16 @@ interface CrmContextValue {
   startPunchInVisit: (institutionId: string, coords?: { lat: number; lng: number }) => void;
   saveVisit: (data: Omit<VisitRecord, 'id' | 'visitCode' | 'date' | 'timeLabel'>) => VisitRecord;
   closeLeadFromVisit: (institutionId: string, staffId: string) => void;
+  pendingPostOrder: PendingPostOrder | null;
+  openPostOrderModal: (info: PendingPostOrder) => void;
+  dismissPostOrderModal: () => void;
+  applyPostOrderAction: (params: {
+    institutionId: string;
+    action: 'close' | 'schedule' | 'keep_open';
+    nextVisitDate?: string;
+    staffId?: string;
+    visitId?: string;
+  }) => void;
   createQuotationFromContext: (params: {
     institutionId?: string;
     visitId?: string;
@@ -154,11 +165,24 @@ interface CrmContextValue {
   }) => Quotation;
   saveQuotation: (quote: Quotation) => void;
   convertQuotationToOrder: (quotationId: string) => string | undefined;
+  updateOrderStage: (quotationId: string, stage: OrderFulfillmentStage, notes?: string) => void;
+  moveQuotationToBin: (quotationId: string) => void;
+  restoreQuotationFromBin: (quotationId: string) => void;
+  permanentlyDeleteQuotation: (quotationId: string) => void;
   openQuotationEditor: (quotationId: string, fromStaff?: boolean) => void;
   openQuotationPreview: (quotationId: string, mode?: 'quotation' | 'order') => void;
   updateCompanySettings: (next: Partial<CompanySettings>) => void;
   resetCompanySettings: () => void;
   flushAllData: () => Promise<boolean>;
+}
+
+export interface PendingPostOrder {
+  institutionId: string;
+  schoolName: string;
+  orderNo?: string;
+  staffId?: string;
+  visitId?: string;
+  onDone?: () => void;
 }
 
 const CrmContext = createContext<CrmContextValue | null>(null);
@@ -194,6 +218,15 @@ export function CrmProvider({
   const [hydrated, setHydrated] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
+  const [pendingPostOrder, setPendingPostOrder] = useState<PendingPostOrder | null>(null);
+
+  const openPostOrderModal = useCallback((info: PendingPostOrder) => {
+    setPendingPostOrder(info);
+  }, []);
+
+  const dismissPostOrderModal = useCallback(() => {
+    setPendingPostOrder(null);
+  }, []);
 
   const retryDbConnect = useCallback(() => {
     setDbError(null);
@@ -855,7 +888,14 @@ export function CrmProvider({
       setData((prev) => ({
         ...prev,
         nextVisitNum,
-        visits: [newVisit, ...prev.visits],
+        visits: [
+          newVisit,
+          ...prev.visits.map((v) =>
+            v.institutionId === input.institutionId && v.nextVisitDate
+              ? { ...v, nextVisitDate: '' }
+              : v
+          ),
+        ],
         institutions: prev.institutions.map((inst) =>
           inst.id === input.institutionId
             ? {
@@ -881,6 +921,9 @@ export function CrmProvider({
       const closedAt = getTodayISO();
       setData((prev) => ({
         ...prev,
+        visits: prev.visits.map((v) =>
+          v.institutionId === institutionId && v.nextVisitDate ? { ...v, nextVisitDate: '' } : v
+        ),
         institutions: prev.institutions.map((i) =>
           i.id === institutionId
             ? {
@@ -892,6 +935,10 @@ export function CrmProvider({
             : i
         ),
       }));
+      void syncApi('/api/crm/visits', 'PATCH', {
+        institutionId,
+        nextVisitDate: '',
+      });
       void syncApi('/api/crm/institutions', 'PATCH', {
         id: institutionId,
         status: 'Closed',
@@ -905,6 +952,93 @@ export function CrmProvider({
       setStaffTab('home');
     },
     [data.institutions, showToast, syncApi]
+  );
+
+  const applyPostOrderAction = useCallback(
+    (params: {
+      institutionId: string;
+      action: 'close' | 'schedule' | 'keep_open';
+      nextVisitDate?: string;
+      staffId?: string;
+      visitId?: string;
+    }) => {
+      const { institutionId, action, nextVisitDate, staffId, visitId } = params;
+      const inst = data.institutions.find((i) => i.id === institutionId);
+      const schoolLabel = inst?.name ?? 'School';
+
+      if (action === 'close') {
+        const closedAt = getTodayISO();
+        const actorId = staffId || activeStaffId || authUser.id;
+        setData((prev) => ({
+          ...prev,
+          visits: prev.visits.map((v) =>
+            v.institutionId === institutionId && v.nextVisitDate ? { ...v, nextVisitDate: '' } : v
+          ),
+          institutions: prev.institutions.map((i) =>
+            i.id === institutionId
+              ? { ...i, status: 'Closed', closedByStaffId: actorId, closedAt }
+              : i
+          ),
+        }));
+        void syncApi('/api/crm/visits', 'PATCH', {
+          institutionId,
+          nextVisitDate: '',
+        });
+        void syncApi('/api/crm/institutions', 'PATCH', {
+          id: institutionId,
+          status: 'Closed',
+          closedByStaffId: actorId,
+          closedAt,
+        });
+        showToast(`${schoolLabel} closed — past orders & visit history kept safe.`);
+        return;
+      }
+
+      if (action === 'keep_open') {
+        setData((prev) => ({
+          ...prev,
+          visits: prev.visits.map((v) =>
+            v.institutionId === institutionId && v.nextVisitDate ? { ...v, nextVisitDate: '' } : v
+          ),
+        }));
+        void syncApi('/api/crm/visits', 'PATCH', {
+          institutionId,
+          nextVisitDate: '',
+        });
+        showToast(`${schoolLabel} kept open with pending follow-ups cleared.`, 'info');
+        return;
+      }
+
+      const targetDate = nextVisitDate || getOffsetDateISO(30);
+      setData((prev) => {
+        const matchingVisits = prev.visits.filter((v) => v.institutionId === institutionId);
+        let targetVisit = visitId ? matchingVisits.find((v) => v.id === visitId) : undefined;
+        if (!targetVisit && matchingVisits.length > 0) {
+          targetVisit = matchingVisits.reduce((latest, curr) =>
+            curr.date > latest.date || (curr.date === latest.date && curr.id > latest.id)
+              ? curr
+              : latest
+          );
+        }
+        return {
+          ...prev,
+          visits: prev.visits.map((v) => {
+            if (v.institutionId !== institutionId) return v;
+            if (targetVisit && v.id === targetVisit.id) {
+              return { ...v, nextVisitDate: targetDate };
+            }
+            return v.nextVisitDate ? { ...v, nextVisitDate: '' } : v;
+          }),
+        };
+      });
+      void syncApi('/api/crm/visits', 'PATCH', {
+        institutionId,
+        nextVisitDate: targetDate,
+        ...(visitId ? { visitId } : {}),
+      });
+      showToast(`Next order follow-up for ${schoolLabel} scheduled on ${formatDisplayDate(targetDate)}`);
+    },
+    [activeStaffId, authUser.id, data.institutions, showToast, syncApi]
   );
 
   const createQuotationFromContext = useCallback(
@@ -1022,6 +1156,8 @@ export function CrmProvider({
                 status: 'Order Confirmed',
                 orderNo,
                 orderConfirmedAt,
+                orderStage: q.orderStage ?? 'Confirmed',
+                orderStageUpdatedAt: orderConfirmedAt,
               }
             : q
         ),
@@ -1036,9 +1172,130 @@ export function CrmProvider({
         nextOrderNum,
       });
       showToast(`Quotation ${existing.quoteNo} converted to Order #${orderNo}`);
+      if (existing.institutionId) {
+        const linkedInst = data.institutions.find((i) => i.id === existing.institutionId);
+        setPendingPostOrder({
+          institutionId: existing.institutionId,
+          schoolName: linkedInst?.name || existing.customerName || 'this school',
+          orderNo,
+          staffId: existing.preparedByStaffId,
+          visitId: existing.visitId,
+        });
+      }
       return orderNo;
     },
-    [data.nextOrderNum, data.quotations, showToast, syncApi]
+    [data.institutions, data.nextOrderNum, data.quotations, showToast, syncApi]
+  );
+
+  const updateOrderStage = useCallback(
+    (quotationId: string, stage: OrderFulfillmentStage, notes?: string) => {
+      if (isStaffUser) {
+        showToast('Only Super Admin can update order fulfillment stages.', 'warning');
+        return;
+      }
+      const existing = data.quotations.find((q) => q.id === quotationId);
+      if (!existing || existing.deletedAt || existing.status !== 'Order Confirmed') return;
+      const updatedAt = getTodayISO();
+      const cleanNotes = notes !== undefined ? notes.trim() : existing.orderNotes;
+      setData((prev) => ({
+        ...prev,
+        quotations: prev.quotations.map((q) =>
+          q.id === quotationId
+            ? {
+                ...q,
+                orderStage: stage,
+                orderStageUpdatedAt: updatedAt,
+                orderNotes: cleanNotes || undefined,
+              }
+            : q
+        ),
+      }));
+      void syncApi('/api/crm/quotations', 'PATCH', {
+        action: 'update_stage',
+        quotationId,
+        orderStage: stage,
+        orderStageUpdatedAt: updatedAt,
+        orderNotes: cleanNotes || '',
+      });
+      showToast(`Order ${existing.orderNo || existing.quoteNo} marked as ${stage}`);
+    },
+    [data.quotations, isStaffUser, showToast, syncApi]
+  );
+
+  const moveQuotationToBin = useCallback(
+    (quotationId: string) => {
+      if (isStaffUser) {
+        showToast('Only Super Admin can move orders or quotations to Bin.', 'warning');
+        return;
+      }
+      const existing = data.quotations.find((q) => q.id === quotationId);
+      if (!existing || existing.deletedAt) return;
+      const deletedAt = new Date().toISOString();
+      setData((prev) => ({
+        ...prev,
+        quotations: prev.quotations.map((q) =>
+          q.id === quotationId ? { ...q, deletedAt } : q
+        ),
+      }));
+      void syncApi('/api/crm/quotations', 'PATCH', {
+        action: 'trash',
+        quotationId,
+        deletedAt,
+      });
+      showToast(`Moved ${existing.orderNo || existing.quoteNo} to Bin`, 'info');
+    },
+    [data.quotations, isStaffUser, showToast, syncApi]
+  );
+
+  const restoreQuotationFromBin = useCallback(
+    (quotationId: string) => {
+      if (isStaffUser) {
+        showToast('Only Super Admin can restore records from Bin.', 'warning');
+        return;
+      }
+      const existing = data.quotations.find((q) => q.id === quotationId);
+      if (!existing || !existing.deletedAt) return;
+      setData((prev) => ({
+        ...prev,
+        quotations: prev.quotations.map((q) =>
+          q.id === quotationId ? { ...q, deletedAt: undefined } : q
+        ),
+      }));
+      void syncApi('/api/crm/quotations', 'PATCH', {
+        action: 'restore',
+        quotationId,
+      });
+      showToast(`Restored ${existing.orderNo || existing.quoteNo} from Bin`);
+    },
+    [data.quotations, isStaffUser, showToast, syncApi]
+  );
+
+  const permanentlyDeleteQuotation = useCallback(
+    (quotationId: string) => {
+      if (isStaffUser) {
+        showToast('Only Super Admin can permanently delete records.', 'warning');
+        return;
+      }
+      const existing = data.quotations.find((q) => q.id === quotationId);
+      if (!existing) return;
+      if (!existing.deletedAt) {
+        showToast('Move the record to Bin before deleting permanently.', 'warning');
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        quotations: prev.quotations.filter((q) => q.id !== quotationId),
+        visits: prev.visits.map((v) =>
+          v.quotationId === quotationId ? { ...v, quotationId: undefined } : v
+        ),
+      }));
+      if (activeQuotationId === quotationId) {
+        setActiveQuotationId(null);
+      }
+      void syncApi('/api/crm/quotations', 'DELETE', { quotationId });
+      showToast(`Permanently deleted ${existing.orderNo || existing.quoteNo}`, 'info');
+    },
+    [activeQuotationId, data.quotations, isStaffUser, showToast, syncApi]
   );
 
   const openQuotationEditor = useCallback(
@@ -1192,9 +1449,17 @@ export function CrmProvider({
       startPunchInVisit,
       saveVisit,
       closeLeadFromVisit,
+      pendingPostOrder,
+      openPostOrderModal,
+      dismissPostOrderModal,
+      applyPostOrderAction,
       createQuotationFromContext,
       saveQuotation,
       convertQuotationToOrder,
+      updateOrderStage,
+      moveQuotationToBin,
+      restoreQuotationFromBin,
+      permanentlyDeleteQuotation,
       openQuotationEditor,
       openQuotationPreview,
       updateCompanySettings,
@@ -1236,9 +1501,17 @@ export function CrmProvider({
       startPunchInVisit,
       saveVisit,
       closeLeadFromVisit,
+      pendingPostOrder,
+      openPostOrderModal,
+      dismissPostOrderModal,
+      applyPostOrderAction,
       createQuotationFromContext,
       saveQuotation,
       convertQuotationToOrder,
+      updateOrderStage,
+      moveQuotationToBin,
+      restoreQuotationFromBin,
+      permanentlyDeleteQuotation,
       openQuotationEditor,
       openQuotationPreview,
       updateCompanySettings,

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCrm } from './CrmContext';
+import { OrderAnalyticsSection } from './OrderAnalyticsSection';
 import {
   computeQuotationTotals,
   downloadCSV,
@@ -34,6 +35,9 @@ export function AdminDashboardView() {
     openQuotationPreview,
     createQuotationFromContext,
     toggleInstitutionStatus,
+    isAdminAuth,
+    updateOrderStage,
+    setAdminView,
   } = useCrm();
 
   const [dateRange, setDateRange] = useState<'today' | '7d' | 'month' | 'all'>('all');
@@ -94,18 +98,21 @@ export function AdminDashboardView() {
     const todayVisits = visits.filter((v) => v.date === todayISO);
     const gpsCount = todayVisits.filter((v) => v.gpsVerified).length;
     const outsideCount = todayVisits.filter((v) => v.isOutsideMeeting).length;
-    const totalQuoteVal = quotations.reduce(
+    const activeQuotes = quotations.filter((q) => !q.deletedAt);
+    const totalQuoteVal = activeQuotes.reduce(
       (sum, q) => sum + computeQuotationTotals(q.items, q.otherCharges).grandTotal,
       0
     );
-    const confirmedOrders = quotations.filter((q) => q.status === 'Order Confirmed');
+    const confirmedOrders = activeQuotes.filter(
+      (q) => q.status === 'Order Confirmed' && q.orderStage !== 'Cancelled'
+    );
     const confirmedVal = confirmedOrders.reduce(
       (sum, q) => sum + computeQuotationTotals(q.items, q.otherCharges).grandTotal,
       0
     );
     const openCount = institutions.filter((i) => i.status === 'Open').length;
     const convRate =
-      quotations.length > 0 ? Math.round((confirmedOrders.length / quotations.length) * 100) : 0;
+      activeQuotes.length > 0 ? Math.round((confirmedOrders.length / activeQuotes.length) * 100) : 0;
 
     return {
       totalLeads: institutions.length,
@@ -114,7 +121,7 @@ export function AdminDashboardView() {
       gpsCount,
       outsideCount,
       totalQuoteVal,
-      quotesCount: quotations.length,
+      quotesCount: activeQuotes.length,
       confirmedOrdersCount: confirmedOrders.length,
       confirmedVal,
       convRate,
@@ -375,6 +382,25 @@ export function AdminDashboardView() {
             </p>
           </article>
         </section>
+
+        {/* Order Fulfillment Analytics & Recent / New Orders */}
+        <OrderAnalyticsSection
+          quotations={quotations}
+          instMap={instMap}
+          locMap={locMap}
+          staffMap={staffMap}
+          dateRange={dateRange}
+          todayISO={todayISO}
+          weekAgoISO={weekAgoISO}
+          monthAgoISO={monthAgoISO}
+          locationFilter={locationFilter}
+          staffFilter={staffFilter}
+          searchQuery={searchQuery}
+          isAdminAuth={isAdminAuth}
+          onUpdateStage={(id, stage) => updateOrderStage(id, stage)}
+          onViewOrder={(id) => openQuotationPreview(id, 'order')}
+          onViewAllOrders={() => setAdminView('quotations')}
+        />
 
         {/* Split Layout: Left 8 Cols All Report | Right 4 Cols Live Activity Feed */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

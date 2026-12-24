@@ -17,6 +17,7 @@ import { CompanySettingsView } from './CompanySettingsView';
 import { StaffMobileHomeView } from './StaffMobileHomeView';
 import { DailyVisitView } from './DailyVisitView';
 import { ToastNotification } from './ToastNotification';
+import { PostOrderChoice, PostOrderNextStepModal } from './PostOrderNextStepModal';
 import { OfflineIndicator } from './OfflineIndicator';
 import { ServiceWorkerRegistrar } from './ServiceWorkerRegistrar';
 
@@ -141,6 +142,44 @@ function DbErrorBanner() {
   );
 }
 
+function GlobalPostOrderModal() {
+  const {
+    pendingPostOrder,
+    applyPostOrderAction,
+    dismissPostOrderModal,
+    can,
+    isAdminAuth,
+  } = useCrm();
+
+  if (!pendingPostOrder) return null;
+
+  const canCloseLead = isAdminAuth || can('locations', 'edit') || can('visits', 'add');
+
+  const handleConfirm = (choice: PostOrderChoice, nextVisitDate?: string) => {
+    const info = pendingPostOrder;
+    applyPostOrderAction({
+      institutionId: info.institutionId,
+      action: choice,
+      nextVisitDate,
+      staffId: info.staffId,
+      visitId: info.visitId,
+    });
+    dismissPostOrderModal();
+    info.onDone?.();
+  };
+
+  return (
+    <PostOrderNextStepModal
+      key={`${pendingPostOrder.institutionId}-${pendingPostOrder.orderNo ?? pendingPostOrder.visitId ?? 'order'}`}
+      open
+      schoolName={pendingPostOrder.schoolName}
+      orderNo={pendingPostOrder.orderNo}
+      canCloseLead={canCloseLead}
+      onConfirm={handleConfirm}
+    />
+  );
+}
+
 function AuthGate() {
   const { token, user, loadingSession } = useAuth();
 
@@ -161,6 +200,7 @@ function AuthGate() {
     <CrmProvider key={`${user.role}-${user.id}`} authToken={token ?? ''} authUser={user}>
       <DbErrorBanner />
       <ActiveWorkspace />
+      <GlobalPostOrderModal />
       <ToastNotification />
     </CrmProvider>
   );

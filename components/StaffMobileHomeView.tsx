@@ -124,32 +124,42 @@ export function StaffMobileHomeView() {
     });
   }, [openAssignedSchools, selectedZoneId, searchQuery, locations]);
 
-  // 1-day-before Follow-Up Alert: visits with nextVisitDate === tomorrow where institution is still Open
+  // Keep only the single latest visit per institution so older visits never create duplicate follow-ups
+  const latestVisitByInstitution = useMemo(() => {
+    const map = new Map<string, (typeof visits)[number]>();
+    for (const v of visits) {
+      const existing = map.get(v.institutionId);
+      if (!existing) {
+        map.set(v.institutionId, v);
+        continue;
+      }
+      // Compare date first, then id (timestamp-based) to reliably keep newest visit
+      if (v.date > existing.date || (v.date === existing.date && v.id > existing.id)) {
+        map.set(v.institutionId, v);
+      }
+    }
+    return map;
+  }, [visits]);
+
+  // 1-day-before Follow-Up Alert: latest visit per Open school with nextVisitDate === tomorrow
   const tomorrowFollowUps = useMemo(() => {
-    const seen = new Set<string>();
-    return visits
+    return Array.from(latestVisitByInstitution.values())
       .filter((v) => {
         if (v.nextVisitDate !== tomorrowISO) return false;
         const inst = institutions.find((i) => i.id === v.institutionId);
         if (!inst || inst.status !== 'Open') return false;
-        // Show follow-ups created by this staff or in their assigned zones
-        if (v.staffId !== activeStaff?.id && !assignedZoneIds.has(inst.locationId)) {
-          return false;
-        }
-        if (seen.has(v.institutionId)) return false;
-        seen.add(v.institutionId);
-        return true;
+        return v.staffId === activeStaff?.id || assignedZoneIds.has(inst.locationId);
       })
       .map((v) => ({
         visit: v,
         institution: institutions.find((i) => i.id === v.institutionId)!,
         location: locations.find((l) => l.id === v.locationId),
       }));
-  }, [visits, tomorrowISO, institutions, activeStaff?.id, assignedZoneIds, locations]);
+  }, [latestVisitByInstitution, tomorrowISO, institutions, activeStaff?.id, assignedZoneIds, locations]);
 
-  // All upcoming follow-ups for Follow-Ups tab (open leads only)
+  // All upcoming follow-ups for Follow-Ups tab (1 latest follow-up per open school)
   const allUpcomingFollowUps = useMemo(() => {
-    return visits
+    return Array.from(latestVisitByInstitution.values())
       .filter((v) => {
         if (!v.nextVisitDate) return false;
         const inst = institutions.find((i) => i.id === v.institutionId);
@@ -162,11 +172,12 @@ export function StaffMobileHomeView() {
         institution: institutions.find((i) => i.id === v.institutionId)!,
         location: locations.find((l) => l.id === v.locationId),
       }));
-  }, [visits, institutions, activeStaff?.id, assignedZoneIds, locations]);
+  }, [latestVisitByInstitution, institutions, activeStaff?.id, assignedZoneIds, locations]);
 
   // Quotes for this staff member (or assigned zones)
   const staffQuotes = useMemo(() => {
     return quotations.filter((q) => {
+      if (q.deletedAt) return false;
       if (q.preparedByStaffId === activeStaff?.id) return true;
       if (q.institutionId) {
         const inst = institutions.find((i) => i.id === q.institutionId);

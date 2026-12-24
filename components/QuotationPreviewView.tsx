@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, FileCheck2, FileText, Printer, Share2 } from 'lucide-react';
 import { useCrm } from './CrmContext';
 import { computeQuotationTotals, formatINR, formatINRNumber, getTodayISO } from '@/lib/format';
+import { ORDER_FULFILLMENT_STAGES, OrderFulfillmentStage } from '@/lib/types';
 
 export function QuotationPreviewView() {
   const {
@@ -14,6 +15,8 @@ export function QuotationPreviewView() {
     setPreviewMode,
     openQuotationEditor,
     convertQuotationToOrder,
+    updateOrderStage,
+    isAdminAuth,
     showToast,
   } = useCrm();
 
@@ -21,6 +24,7 @@ export function QuotationPreviewView() {
     () => quotations.find((q) => q.id === activeQuotationId) ?? quotations[0],
     [quotations, activeQuotationId]
   );
+  const [noteDraft, setNoteDraft] = useState<string>(quote?.orderNotes ?? '');
 
   if (!quote) {
     return (
@@ -171,6 +175,67 @@ export function QuotationPreviewView() {
           </button>
         </div>
       </header>
+
+      {/* Admin Order Fulfillment Flow (hidden when printing) */}
+      {isConfirmedOrder && isAdminAuth && !quote.deletedAt && (
+        <section
+          aria-label="Order fulfillment flow"
+          className="no-print max-w-[794px] w-full mx-auto mt-3 px-3 sm:px-0"
+        >
+          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[12px] font-semibold text-on-surface">
+                Order Fulfillment Stage · {quote.orderNo || quote.quoteNo}
+              </span>
+              {quote.orderStageUpdatedAt && (
+                <span className="text-[11px] text-on-surface-variant tabular-nums">
+                  Updated: {quote.orderStageUpdatedAt}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {ORDER_FULFILLMENT_STAGES.map((stage) => {
+                const currentStage: OrderFulfillmentStage = quote.orderStage ?? 'Confirmed';
+                const active = currentStage === stage;
+                return (
+                  <button
+                    key={stage}
+                    type="button"
+                    onClick={() => updateOrderStage(quote.id, stage, noteDraft)}
+                    className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer transition-colors ${
+                      active
+                        ? stage === 'Cancelled'
+                          ? 'bg-error text-on-error'
+                          : 'bg-primary text-on-primary'
+                        : 'border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low'
+                    }`}
+                  >
+                    {stage}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                placeholder="Dispatch / courier / LR note (optional)..."
+                className="flex-1 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-[12px] text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  updateOrderStage(quote.id, quote.orderStage ?? 'Confirmed', noteDraft)
+                }
+                className="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-[12px] font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer shrink-0"
+              >
+                Save Note
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Helper hint on Order PDF mode (hidden when printing) */}
       {showOrderDocument && (

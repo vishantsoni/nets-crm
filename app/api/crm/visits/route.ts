@@ -45,7 +45,7 @@ const visitSchema = z.object({
   discussion: z.string().max(4000),
   focusProducts: z.array(z.string().max(100)).max(20),
   finalDiscussion: z.string().max(4000),
-  nextVisitDate: z.string().max(20),
+  nextVisitDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Next Visit Plan Date is required.'),
   orderStatus: z.enum(['no_order', 'quotation_needed', 'order_confirmed']),
   quotationId: z.string().max(64).optional(),
   orderNo: z.string().max(40).optional(),
@@ -210,6 +210,12 @@ export async function POST(req: Request) {
       ]
     );
 
+    // Replace any older pending follow-up dates for this same institution so duplicates never accumulate
+    await pool.execute(
+      `UPDATE visits SET next_visit_date = '' WHERE institution_id = ? AND id <> ?`,
+      [v.institutionId, v.id]
+    );
+
     // Keep latest collected profile synced on the parent institution
     await pool.execute(
       `UPDATE institutions
@@ -235,5 +241,101 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('MySQL visits POST error:', err instanceof Error ? err.message : 'Unknown error');
     return NextResponse.json({ error: 'Failed to save visit.' }, { status: 500 });
+  }
+}
+
+const followUpPatchSchema = z.object({
+  institutionId: z.string().min(1).max(64),
+  nextVisitDate: z.string().regex(/^$|^\d{4}-\d{2}-\d{2}$/),
+  visitId: z.string().min(1).max(64).optional(),
+});
+
+export async function PATCH(req: Request) {
+  const auth = requireAuth(req, ['admin', 'staff']);
+  if (!auth.ok) return auth.response;
+
+  if (!isMysqlConfigured()) {
+    return NextResponse.json({ configured: false, error: 'MySQL not configured.' }, { status: 503 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON payload.' }, { status: 400 });
+  }
+
+  const parsed = followUpPatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid follow-up update payload.' }, { status: 400 });
+  }
+
+  try {
+    await ensureMysqlSchema();
+    const pool = getMysqlPool();
+    const { institutionId, nextVisitDate, visitId } = parsed.data;
+
+    const [instRows] = await pool.execute<RowDataPacket[]>(
+      'SELECT location_id FROM institutions WHERE id = ? LIMIT 1',
+      [institutionId]
+    );
+    if (instRows.length === 0) {
+      return NextResponse.json({ error: 'Institution not found.' }, { status: 404 });
+    }
+    const instLocationId = String(instRows[0].location_id);
+
+    if (auth.session.role === 'staff') {
+      const rbac = await getStaffRbacContext(pool, auth.session.sub);
+      if (!rbac) {
+        return NextResponse.json({ error: 'Active staff profile not found.' }, { status: 403 });
+      }
+      if (!rbac.permissions.visits.add && !rbac.permissions.visits.edit && !rbac.permissions.locations.edit) {
+        return NextResponse.json(
+          { error: 'Permission denied: your role cannot update follow-ups.' },
+          { status: 403 }
+        );
+      }
+      if (!rbac.locationIds.has(instLocationId)) {
+        return NextResponse.json(
+          { error: 'You can only update follow-ups for your assigned locations.' },
+          { status: 403 }
+        );
+      }
+    }
+
+    // Clear all pending follow-ups for this school first
+    await pool.execute(
+      `UPDATE visits SET next_visit_date = '' WHERE institution_id = ?`,
+      [institutionId]
+    );
+
+    if (nextVisitDate) {
+      let targetVisitId = visitId;
+      if (targetVisitId) {
+        const [vRows] = await pool.execute<RowDataPacket[]>(
+          'SELECT id FROM visits WHERE id = ? AND institution_id = ? LIMIT 1',
+          [targetVisitId, institutionId]
+        );
+        if (vRows.length === 0) targetVisitId = undefined;
+      }
+      if (!targetVisitId) {
+        const [latestRows] = await pool.execute<RowDataPacket[]>(
+          'SELECT id FROM visits WHERE institution_id = ? ORDER BY visit_date DESC, created_at DESC, id DESC LIMIT 1',
+          [institutionId]
+        );
+        targetVisitId = latestRows[0] ? String(latestRows[0].id) : undefined;
+      }
+      if (targetVisitId) {
+        await pool.execute(
+          'UPDATE visits SET next_visit_date = ? WHERE id = ? AND institution_id = ?',
+          [nextVisitDate, targetVisitId, institutionId]
+        );
+      }
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error('MySQL visits PATCH error:', err instanceof Error ? err.message : 'Unknown error');
+    return NextResponse.json({ error: 'Failed to update follow-up.' }, { status: 500 });
   }
 }

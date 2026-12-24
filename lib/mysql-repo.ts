@@ -65,7 +65,8 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
     `SELECT id, quote_no, quote_date, valid_until, reference, prepared_by, prepared_by_staff_id,
             institution_id, visit_id, customer_name, customer_gstin, customer_address, customer_phone, customer_state,
             items, other_charges, dispatch_time, payment_terms, terms_conditions, bank_snapshot,
-            status, order_no, order_confirmed_at
+            status, order_no, order_confirmed_at,
+            order_stage, order_stage_updated_at, order_notes, deleted_at
      FROM quotations ORDER BY created_at DESC, id DESC`
   );
   const [settingsRows] = await pool.execute<RowDataPacket[]>(
@@ -201,6 +202,14 @@ export async function loadAllCrmData(): Promise<CrmBootstrapPayload> {
     status: (r.status as Quotation['status']) || 'Draft',
     orderNo: r.order_no ? String(r.order_no) : undefined,
     orderConfirmedAt: r.order_confirmed_at ? String(r.order_confirmed_at) : undefined,
+    orderStage: r.order_stage
+      ? (String(r.order_stage) as Quotation['orderStage'])
+      : r.status === 'Order Confirmed' || r.order_no
+        ? 'Confirmed'
+        : undefined,
+    orderStageUpdatedAt: r.order_stage_updated_at ? String(r.order_stage_updated_at) : undefined,
+    orderNotes: r.order_notes ? String(r.order_notes) : undefined,
+    deletedAt: r.deleted_at ? String(r.deleted_at) : undefined,
   }));
 
   const sRow = settingsRows[0];

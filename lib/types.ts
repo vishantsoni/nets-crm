@@ -47,6 +47,17 @@ export type LeadStatus = 'Open' | 'Closed';
 
 export type QuotationStatus = 'Draft' | 'Sent' | 'Order Confirmed';
 
+export const ORDER_FULFILLMENT_STAGES = [
+  'Confirmed',
+  'Processing',
+  'Packed',
+  'Dispatched',
+  'Delivered',
+  'Cancelled',
+] as const;
+
+export type OrderFulfillmentStage = (typeof ORDER_FULFILLMENT_STAGES)[number];
+
 export interface StaffMember {
   id: string;
   name: string;
@@ -189,6 +200,10 @@ export interface Quotation {
   status: QuotationStatus;
   orderNo?: string;
   orderConfirmedAt?: string;
+  orderStage?: OrderFulfillmentStage;
+  orderStageUpdatedAt?: string;
+  orderNotes?: string;
+  deletedAt?: string;
 }
 
 export interface CompanySettings {

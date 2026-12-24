@@ -135,6 +135,10 @@ const SCHEMA_STATEMENTS = [
     status VARCHAR(32) NOT NULL DEFAULT 'Draft',
     order_no VARCHAR(40) NULL,
     order_confirmed_at VARCHAR(20) NULL,
+    order_stage VARCHAR(32) NULL,
+    order_stage_updated_at VARCHAR(20) NULL,
+    order_notes VARCHAR(500) NULL,
+    deleted_at VARCHAR(32) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_quotations_status (status),
     INDEX idx_quotations_institution (institution_id)
@@ -402,6 +406,10 @@ async function ensureColumnsExist(pool: Pool) {
     { table: 'visits', column: 'student_counts', ddl: 'JSON NULL' },
     { table: 'company_settings', column: 'student_streams', ddl: 'JSON NULL' },
     { table: 'company_settings', column: 'visit_field_rules', ddl: 'JSON NULL' },
+    { table: 'quotations', column: 'order_stage', ddl: 'VARCHAR(32) NULL' },
+    { table: 'quotations', column: 'order_stage_updated_at', ddl: 'VARCHAR(20) NULL' },
+    { table: 'quotations', column: 'order_notes', ddl: 'VARCHAR(500) NULL' },
+    { table: 'quotations', column: 'deleted_at', ddl: 'VARCHAR(32) NULL' },
   ];
 
   for (const m of migrations) {

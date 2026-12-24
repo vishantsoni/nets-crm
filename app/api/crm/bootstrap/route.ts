@@ -45,11 +45,12 @@ export async function GET(req: Request) {
         quotations: p.quotations.read
           ? payload.quotations.filter(
               (q) =>
-                q.preparedByStaffId === auth.session.sub ||
-                (q.institutionId &&
-                  payload.institutions.some(
-                    (i) => i.id === q.institutionId && rbac.locationIds.has(i.locationId)
-                  ))
+                !q.deletedAt &&
+                (q.preparedByStaffId === auth.session.sub ||
+                  (q.institutionId &&
+                    payload.institutions.some(
+                      (i) => i.id === q.institutionId && rbac.locationIds.has(i.locationId)
+                    )))
             )
           : [],
       };

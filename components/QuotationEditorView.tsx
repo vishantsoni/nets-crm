@@ -31,7 +31,7 @@ export function QuotationEditorView() {
     );
   }
 
-  return <QuotationEditorForm key={`${source.id}-${source.status}-${source.orderNo ?? ''}`} source={source} />;
+  return <QuotationEditorForm key={source.id} source={source} />;
 }
 
 function QuotationEditorForm({ source }: { source: Quotation }) {
